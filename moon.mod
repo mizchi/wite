@@ -5,7 +5,7 @@ version = "0.11.3"
 import {
   "moonbitlang/async@0.22.11",
   "moonbitlang/x@0.5.9",
-  "mizchi/mwac@0.2.2",
+  "mizchi/mwac@0.2.3",
   "mizchi/wit@0.4.1",
   "mizchi/oci_wasm@0.5.1",
   "mizchi/x@0.7.1",
