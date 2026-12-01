@@ -15,7 +15,7 @@ pub fn analyze_code_block_sizes(Bytes) -> Result[@types.CodeBlockSizeReport, @ty
 
 pub fn analyze_dce_report(Bytes) -> Result[@types.DceReport, @types.WiteError]
 
-pub fn analyze_function_size_gap(Bytes, Bytes, top_limit? : UInt) -> Result[@types.FunctionGapReport, @types.WiteError]
+pub fn analyze_function_size_gap(Bytes, Bytes, top_limit? : UInt32) -> Result[@types.FunctionGapReport, @types.WiteError]
 
 pub fn analyze_function_sizes(Bytes) -> Result[Array[@types.FunctionSize], @types.WiteError]
 
@@ -23,49 +23,49 @@ pub fn analyze_host_generated_code(Bytes) -> Result[@types.HostGeneratedCodeRepo
 
 pub fn analyze_keep_reasons(Bytes, config? : @types.OptimizeConfig) -> Result[@types.KeepReasonReport, @types.WiteError]
 
-pub fn analyze_optimize_metadata(Bytes, config? : @types.OptimizeConfig, function_diff_limit? : UInt) -> Result[@types.OptimizeMetadataReport, @types.WiteError]
+pub fn analyze_optimize_metadata(Bytes, config? : @types.OptimizeConfig, function_diff_limit? : UInt32) -> Result[@types.OptimizeMetadataReport, @types.WiteError]
 
 pub fn analyze_retain_paths(Bytes, config? : @types.OptimizeConfig) -> Result[@types.RetainPathReport, @types.WiteError]
 
 pub fn analyze_section_sizes(Bytes) -> Result[Array[@types.SectionSize], @types.WiteError]
 
-pub fn analyze_wasm_breakdown(Bytes, top_limit? : UInt) -> Result[@types.WasmBreakdownReport, @types.WiteError]
+pub fn analyze_wasm_breakdown(Bytes, top_limit? : UInt32) -> Result[@types.WasmBreakdownReport, @types.WiteError]
 
 pub fn apply_directize_raise(Bytes) -> @optimize.DirectizeApplyResult raise @types.WiteError
 
 pub fn bytes_equal(Bytes, Bytes) -> Bool
 
-pub fn collect_call_forwarding_alias_map(Array[Bytes], UInt, Array[UInt], Map[UInt, @optimize.FunctionTypeEntry], Array[UInt], Map[UInt, UInt]) -> Map[UInt, UInt]
+pub fn collect_call_forwarding_alias_map(Array[Bytes], UInt32, Array[UInt32], Map[UInt32, @optimize.FunctionTypeEntry], Array[UInt32], Map[UInt32, UInt32]) -> Map[UInt32, UInt32]
 
-pub fn collect_call_indirect_table_indices_from_code_section(Bytes) -> Array[UInt]?
+pub fn collect_call_indirect_table_indices_from_code_section(Bytes) -> Array[UInt32]?
 
-pub fn collect_const_call_forwarding_alias_map(Array[Bytes], UInt, Array[UInt], Map[UInt, @optimize.FunctionTypeEntry], Map[UInt, UInt]) -> Map[UInt, @optimize.CfpConstAlias]
+pub fn collect_const_call_forwarding_alias_map(Array[Bytes], UInt32, Array[UInt32], Map[UInt32, @optimize.FunctionTypeEntry], Map[UInt32, UInt32]) -> Map[UInt32, @optimize.CfpConstAlias]
 
-pub fn collect_direct_callees(Bytes, Array[@optimize.InstrSpan]) -> (Array[UInt], Bool)
+pub fn collect_direct_callees(Bytes, Array[@optimize.InstrSpan]) -> (Array[UInt32], Bool)
 
-pub fn collect_direct_callees_from_body_raise(Bytes) -> (Array[UInt], Bool) raise @types.WiteError
+pub fn collect_direct_callees_from_body_raise(Bytes) -> (Array[UInt32], Bool) raise @types.WiteError
 
-pub fn collect_gc_type_canonical_map_from_entries_raise(Array[@optimize.ParsedTypeSectionEntry]) -> Map[UInt, UInt] raise @types.WiteError
+pub fn collect_gc_type_canonical_map_from_entries_raise(Array[@optimize.ParsedTypeSectionEntry]) -> Map[UInt32, UInt32] raise @types.WiteError
 
 pub fn collect_optimize_stage_observations(String, Bytes, Array[String], @types.OptimizeConfig) -> Array[String]
 
-pub fn collect_signature_refine_alias_map(Array[Bytes], UInt, Array[UInt], Map[UInt, @optimize.FunctionTypeEntry], Map[UInt, UInt]) -> Map[UInt, @optimize.SignatureRefineAlias]
+pub fn collect_signature_refine_alias_map(Array[Bytes], UInt32, Array[UInt32], Map[UInt32, @optimize.FunctionTypeEntry], Map[UInt32, UInt32]) -> Map[UInt32, @optimize.SignatureRefineAlias]
 
 pub fn error_to_string(@types.WiteError) -> String
 
-pub fn is_visited_function_index(Array[Bool], UInt) -> Bool
+pub fn is_visited_function_index(Array[Bool], UInt32) -> Bool
 
-pub fn make_bool_array(Int, Bool) -> Array[Bool]
+pub fn make_bool_array(Int32, Bool) -> Array[Bool]
 
-pub fn make_optimize_config(strip_all_custom? : Bool, strip_name_section? : Bool, strip_producers_section? : Bool, strip_debug_sections? : Bool, strip_dwarf_sections? : Bool, strip_target_features_section? : Bool, keep_custom_sections? : Array[String], pass_rounds? : UInt, enable_peephole? : Bool, peephole_remove_nop? : Bool, peephole_remove_const_drop? : Bool, enable_vacuum? : Bool, enable_merge_blocks? : Bool, enable_remove_unused_brs? : Bool, enable_dce? : Bool, enable_dfe? : Bool, enable_merge_similar_functions? : Bool, enable_remove_unused_module_elements? : Bool, enable_experimental_cfp_const_hints? : Bool, closed_world? : Bool, closed_world_root_exports? : Array[String], safe_mode? : Bool) -> @types.OptimizeConfig
+pub fn make_optimize_config(strip_all_custom? : Bool, strip_name_section? : Bool, strip_producers_section? : Bool, strip_debug_sections? : Bool, strip_dwarf_sections? : Bool, strip_target_features_section? : Bool, keep_custom_sections? : Array[String], pass_rounds? : UInt32, enable_peephole? : Bool, peephole_remove_nop? : Bool, peephole_remove_const_drop? : Bool, enable_vacuum? : Bool, enable_merge_blocks? : Bool, enable_remove_unused_brs? : Bool, enable_dce? : Bool, enable_dfe? : Bool, enable_merge_similar_functions? : Bool, enable_remove_unused_module_elements? : Bool, enable_experimental_cfp_const_hints? : Bool, closed_world? : Bool, closed_world_root_exports? : Array[String], safe_mode? : Bool) -> @types.OptimizeConfig
 
-pub fn make_runtime_profile_scenario(String, args? : Array[Int]) -> @types.RuntimeProfileScenario
+pub fn make_runtime_profile_scenario(String, args? : Array[Int32]) -> @types.RuntimeProfileScenario
 
-pub fn map_push_string_array(Map[UInt, Array[String]], UInt, String) -> Unit
+pub fn map_push_string_array(Map[UInt32, Array[String]], UInt32, String) -> Unit
 
-pub fn mark_visited_function_index(Array[Bool], UInt) -> Bool
+pub fn mark_visited_function_index(Array[Bool], UInt32) -> Bool
 
-pub fn merge_export_function_names(Map[UInt, Array[String]], Map[UInt, Array[String]]) -> Unit
+pub fn merge_export_function_names(Map[UInt32, Array[String]], Map[UInt32, Array[String]]) -> Unit
 
 pub fn optimize_config_from_opt_level(String) -> @types.OptimizeConfig?
 
@@ -73,51 +73,51 @@ pub fn optimize_for_size(Bytes, config? : @types.OptimizeConfig) -> Result[@type
 
 pub fn parse_code_bodies(Bytes) -> Array[Bytes] raise @types.WiteError
 
-pub fn parse_code_body_sizes(Bytes) -> Array[UInt] raise @types.WiteError
+pub fn parse_code_body_sizes(Bytes) -> Array[UInt32] raise @types.WiteError
 
-pub fn parse_code_section_metrics(Bytes) -> (UInt, UInt) raise @types.WiteError
+pub fn parse_code_section_metrics(Bytes) -> (UInt32, UInt32) raise @types.WiteError
 
 pub fn parse_component_sections_raise(Bytes) -> Array[@optimize.RawSection] raise @types.WiteError
 
 pub fn parse_core_sections_raise(Bytes) -> Array[@optimize.RawSection] raise @types.WiteError
 
-pub fn parse_custom_section_name_prefix_end(Bytes) -> Int raise @types.WiteError
+pub fn parse_custom_section_name_prefix_end(Bytes) -> Int32 raise @types.WiteError
 
-pub fn parse_element_section_function_refs_raise(Bytes) -> Array[UInt] raise @types.WiteError
+pub fn parse_element_section_function_refs_raise(Bytes) -> Array[UInt32] raise @types.WiteError
 
-pub fn parse_element_section_table_function_refs_raise(Bytes) -> Map[UInt, Array[UInt]] raise @types.WiteError
+pub fn parse_element_section_table_function_refs_raise(Bytes) -> Map[UInt32, Array[UInt32]] raise @types.WiteError
 
-pub fn parse_export_function_names(Bytes) -> Map[UInt, Array[String]] raise @types.WiteError
+pub fn parse_export_function_names(Bytes) -> Map[UInt32, Array[String]] raise @types.WiteError
 
-pub fn parse_export_indices_by_kind(Bytes, UInt) -> Array[UInt] raise @types.WiteError
+pub fn parse_export_indices_by_kind(Bytes, UInt32) -> Array[UInt32] raise @types.WiteError
 
 pub fn parse_function_type_entry_from_raw_raise(Bytes, String) -> @optimize.FunctionTypeEntry raise @types.WiteError
 
-pub fn parse_function_type_indices(Bytes) -> Array[UInt] raise @types.WiteError
+pub fn parse_function_type_indices(Bytes) -> Array[UInt32] raise @types.WiteError
 
-pub fn parse_function_type_param_count_from_raw_raise(Bytes, String) -> UInt raise @types.WiteError
+pub fn parse_function_type_param_count_from_raw_raise(Bytes, String) -> UInt32 raise @types.WiteError
 
-pub fn parse_global_section_function_refs_raise(Bytes) -> Array[UInt] raise @types.WiteError
+pub fn parse_global_section_function_refs_raise(Bytes) -> Array[UInt32] raise @types.WiteError
 
-pub fn parse_import_function_count(Bytes) -> UInt raise @types.WiteError
+pub fn parse_import_function_count(Bytes) -> UInt32 raise @types.WiteError
 
-pub fn parse_import_function_type_indices(Bytes) -> Array[UInt] raise @types.WiteError
+pub fn parse_import_function_type_indices(Bytes) -> Array[UInt32] raise @types.WiteError
 
 pub fn parse_instruction_spans(Bytes) -> Array[@optimize.InstrSpan]?
 
-pub fn parse_local_decl_prefix_end(Bytes) -> Int raise @types.WiteError
+pub fn parse_local_decl_prefix_end(Bytes) -> Int32 raise @types.WiteError
 
-pub fn parse_name_section_function_names(Bytes) -> Map[UInt, String] raise @types.WiteError
+pub fn parse_name_section_function_names(Bytes) -> Map[UInt32, String] raise @types.WiteError
 
-pub fn parse_start_function_index(Bytes) -> UInt raise @types.WiteError
+pub fn parse_start_function_index(Bytes) -> UInt32 raise @types.WiteError
 
 pub fn parse_type_section_entries_with_refs_raise(Bytes, String) -> Array[@optimize.ParsedTypeSectionEntry] raise @types.WiteError
 
-pub fn parse_vec_count(Bytes) -> UInt raise @types.WiteError
+pub fn parse_vec_count(Bytes) -> UInt32 raise @types.WiteError
 
 pub fn profile_module(Bytes) -> Result[@types.ModuleProfile, @types.WiteError]
 
-pub fn section_total_bytes(@optimize.RawSection) -> UInt
+pub fn section_total_bytes(@optimize.RawSection) -> UInt32
 
 pub fn summarize_sections(Array[@optimize.RawSection], Bool) -> Array[@types.SectionSize]
 

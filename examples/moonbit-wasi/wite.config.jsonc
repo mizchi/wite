@@ -2,6 +2,6 @@
   "input": "_build/wasm/release/build/app.wasm",
   "output": "dist",
   "deps": {
-    "wasi:cli": "https://wa.dev/wasi:cli@0.2.0"
+    "wasi:cli": "https://wasi.dev/wasi:cli@0.2.0"
   }
 }

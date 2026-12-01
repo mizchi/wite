@@ -12,7 +12,7 @@ fn print_component_section_sizes(
 ///|
 fn print_component_function_sizes(
   functions : Array[@wite_core.FunctionSize],
-  limit : UInt,
+  limit : UInt32,
 ) -> Unit {
   let mut printed = 0U
   for fn_size in functions {
@@ -43,7 +43,7 @@ fn print_component_function_sizes(
 ///|
 fn print_component_call_graph_nodes(
   nodes : Array[@wite_core.CallGraphNode],
-  limit : UInt,
+  limit : UInt32,
 ) -> Unit {
   let mut printed = 0U
   for node in nodes {
@@ -113,13 +113,13 @@ fn run_component_profile_command(path : String) -> Unit {
     }
     Err(msg) => {
       println("component profile failed: " + msg)
-      @sys.exit(1)
+      @env.exit(1)
     }
   }
 }
 
 ///|
-fn run_component_top_functions_command(path : String, limit : UInt) -> Unit {
+fn run_component_top_functions_command(path : String, limit : UInt32) -> Unit {
   let bytes = read_bytes_or_exit(path)
   match @wite_core.analyze_component_function_sizes(bytes) {
     Ok(reports) => {
@@ -139,13 +139,13 @@ fn run_component_top_functions_command(path : String, limit : UInt) -> Unit {
     }
     Err(msg) => {
       println("component-top-functions failed: " + msg)
-      @sys.exit(1)
+      @env.exit(1)
     }
   }
 }
 
 ///|
-fn run_component_callgraph_command(path : String, limit : UInt) -> Unit {
+fn run_component_callgraph_command(path : String, limit : UInt32) -> Unit {
   let bytes = read_bytes_or_exit(path)
   match @wite_core.analyze_component_call_graphs(bytes) {
     Ok(reports) => {
@@ -171,7 +171,7 @@ fn run_component_callgraph_command(path : String, limit : UInt) -> Unit {
     }
     Err(msg) => {
       println("component-callgraph failed: " + msg)
-      @sys.exit(1)
+      @env.exit(1)
     }
   }
 }
@@ -191,7 +191,7 @@ fn run_component_dce_kpi_command(
       Ok(v) => Some(v)
       Err(e) => {
         println("wit resolve failed: " + e.to_string())
-        @sys.exit(1)
+        @env.exit(1)
         None
       }
     }
@@ -209,7 +209,7 @@ fn run_component_dce_kpi_command(
     Ok(v) => v
     Err(msg) => {
       println("component-dce-kpi root policy failed: " + msg)
-      @sys.exit(1)
+      @env.exit(1)
       return
     }
   }
@@ -288,7 +288,7 @@ fn run_component_dce_kpi_command(
     }
     Err(msg) => {
       println("component-dce-kpi failed: " + msg)
-      @sys.exit(1)
+      @env.exit(1)
     }
   }
 }
@@ -315,12 +315,12 @@ fn run_contract_command(component_path : String, wit_path : String) -> Unit {
         }
         Err(msg) => {
           println("contract analyze failed: " + msg)
-          @sys.exit(1)
+          @env.exit(1)
         }
       }
     Err(e) => {
       println("wit resolve failed: " + e.to_string())
-      @sys.exit(1)
+      @env.exit(1)
     }
   }
 }
@@ -341,7 +341,7 @@ fn run_interface_command(
             Ok(v) => v
             Err(e) => {
               println("wit resolve failed: " + e.to_string())
-              @sys.exit(1)
+              @env.exit(1)
               return
             }
           }
@@ -350,7 +350,7 @@ fn run_interface_command(
             Ok(v) => v
             Err(e) => {
               println("wit resolve failed: " + e.to_string())
-              @sys.exit(1)
+              @env.exit(1)
               return
             }
           }
@@ -363,7 +363,7 @@ fn run_interface_command(
     Ok(v) => v
     Err(msg) => {
       println("interface analyze failed: " + msg)
-      @sys.exit(1)
+      @env.exit(1)
       return
     }
   }
@@ -387,13 +387,13 @@ fn run_interface_command(
         println("interface verify: fail")
         println(msg)
         if strict {
-          @sys.exit(1)
+          @env.exit(1)
         }
       }
     }
   } else if strict {
     println("--strict requires [wit-dir]")
-    @sys.exit(1)
+    @env.exit(1)
   }
 }
 
@@ -409,7 +409,7 @@ fn run_root_policy_command(
       Ok(v) => Some(v)
       Err(e) => {
         println("wit resolve failed: " + e.to_string())
-        @sys.exit(1)
+        @env.exit(1)
         None
       }
     }
@@ -435,7 +435,7 @@ fn run_root_policy_command(
     }
     Err(msg) => {
       println("root-policy analyze failed: " + msg)
-      @sys.exit(1)
+      @env.exit(1)
     }
   }
 }

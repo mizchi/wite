@@ -590,7 +590,7 @@ fn doc_new() -> String {
     #|    main.wac
     #|
     #|  MoonBit template (guest/moonbit/):
-    #|    moon.mod.json, moon.pkg, guest.mbt, README.md
+    #|    moon.mod, moon.pkg, guest.mbt, README.md
     #|
     #|  Rust template (guest/rust/):
     #|    Cargo.toml, src/main.rs, README.md

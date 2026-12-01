@@ -70,14 +70,14 @@ async fn load_ts_config_or_exit(path : String) -> @wite_config.WiteConfigFile {
   }
   if tag != "ok" {
     println("failed to evaluate ts config: " + path + " (" + payload + ")")
-    @sys.exit(1)
+    @env.exit(1)
     return @wite_config.empty_wite_config_file()
   }
   match @wite_config.parse_wite_config_text(payload) {
     Ok(config) => config
     Err(msg) => {
       println("failed to parse ts config: " + path + " (" + msg + ")")
-      @sys.exit(1)
+      @env.exit(1)
       @wite_config.empty_wite_config_file()
     }
   }
@@ -91,7 +91,7 @@ async fn resolve_config_or_default(
     None =>
       if selection.explicit_config_path {
         println("config file not found: " + selection.config_path)
-        @sys.exit(1)
+        @env.exit(1)
         @wite_config.empty_wite_config_file()
       } else {
         @wite_config.empty_wite_config_file()

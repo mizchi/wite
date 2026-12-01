@@ -9,9 +9,9 @@ fn generate_worker_entry_mjs(js_output_path : String) -> String {
 fn generate_wrangler_toml(
   name : String,
   main_path : String,
-  bindings? : @wite_config.ServerBindings = @wite_config.empty_server_bindings(),
+  bindings~ : @wite_config.ServerBindings = @wite_config.empty_server_bindings(),
 ) -> String {
-  let buf = StringBuilder::new()
+  let buf = StringBuilder()
   buf.write_string("name = \"")
   buf.write_string(name)
   buf.write_string("\"\nmain = \"")
@@ -47,7 +47,7 @@ fn generate_wrangler_toml(
 async fn setup_workerd_files(
   project_dir : String,
   js_output_path : String,
-  bindings? : @wite_config.ServerBindings = @wite_config.empty_server_bindings(),
+  bindings~ : @wite_config.ServerBindings = @wite_config.empty_server_bindings(),
 ) -> (String, String) {
   let wite_dir = if project_dir == "." {
     ".wite"
@@ -81,8 +81,8 @@ async fn run_workerd_dev_loop(
   dir : String,
   build_cmd : String,
   build_args : Array[String],
-  port : Int,
-  bindings? : @wite_config.ServerBindings = @wite_config.empty_server_bindings(),
+  port : Int32,
+  bindings~ : @wite_config.ServerBindings = @wite_config.empty_server_bindings(),
 ) -> Unit {
   // Find initial JS output
   let js_path = find_js_in_build_dirs(dir, release=true)
@@ -90,7 +90,7 @@ async fn run_workerd_dev_loop(
     Some(p) => p
     None => {
       println("[wite] error: no .js file found in build output")
-      @sys.exit(1)
+      @env.exit(1)
       return
     }
   }
@@ -101,7 +101,7 @@ async fn run_workerd_dev_loop(
   let initial_data = @xfs.read_file(abs_js_path) catch {
     _ => {
       println("[wite] error: failed to read JS file: " + abs_js_path)
-      @sys.exit(1)
+      @env.exit(1)
       return
     }
   }

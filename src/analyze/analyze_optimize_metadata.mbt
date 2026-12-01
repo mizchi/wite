@@ -66,7 +66,7 @@ fn make_optimize_stage_config(
 fn compare_function_size_diff(
   a : FunctionSizeDiff,
   b : FunctionSizeDiff,
-) -> Int {
+) -> Int32 {
   if a.gain_bytes > b.gain_bytes {
     -1
   } else if a.gain_bytes < b.gain_bytes {
@@ -91,8 +91,8 @@ fn compare_function_size_diff(
 ///|
 fn map_function_sizes_by_index(
   functions : Array[FunctionSize],
-) -> Map[UInt, FunctionSize] {
-  let out : Map[UInt, FunctionSize] = Map([])
+) -> Map[UInt32, FunctionSize] {
+  let out : Map[UInt32, FunctionSize] = Map([])
   for function in functions {
     out.set(function.function_index, function)
   }
@@ -101,11 +101,11 @@ fn map_function_sizes_by_index(
 
 ///|
 fn collect_function_size_diff_indices(
-  before_map : Map[UInt, FunctionSize],
-  after_map : Map[UInt, FunctionSize],
-) -> Array[UInt] {
-  let out : Array[UInt] = []
-  let seen : Map[UInt, Bool] = Map([])
+  before_map : Map[UInt32, FunctionSize],
+  after_map : Map[UInt32, FunctionSize],
+) -> Array[UInt32] {
+  let out : Array[UInt32] = []
+  let seen : Map[UInt32, Bool] = Map([])
   before_map.each((function_index, _) => {
     seen.set(function_index, true)
     out.push(function_index)
@@ -142,8 +142,8 @@ fn merged_export_names_for_function_diff(
 fn collect_function_size_diffs_raise(
   before_bytes : Bytes,
   after_bytes : Bytes,
-  limit : UInt,
-) -> (UInt, UInt, Array[FunctionSizeDiff]) raise WiteError {
+  limit : UInt32,
+) -> (UInt32, UInt32, Array[FunctionSizeDiff]) raise WiteError {
   let before_functions = match analyze_function_sizes(before_bytes) {
     Ok(v) => v
     Err(e) => raise e
@@ -216,7 +216,7 @@ fn run_optimize_stage_raise(
   stage_name : String,
   bytes : Bytes,
   config : OptimizeConfig,
-  function_diff_limit : UInt,
+  function_diff_limit : UInt32,
 ) -> OptimizeStageRunResult raise WiteError {
   let optimized = match optimize_for_size(bytes, config~) {
     Ok(v) => v
@@ -249,14 +249,15 @@ fn run_optimize_stage_raise(
     observations,
     no_change_reasons: optimized.no_change_reasons,
   }
-  { bytes: optimized.bytes, stage }
+  { bytes: optimized.bytes, stage, }
 }
 
 ///|
+#warnings("-result_error_return")
 pub fn analyze_optimize_metadata(
   bytes : Bytes,
-  config? : OptimizeConfig = OptimizeConfig::o1(),
-  function_diff_limit? : UInt = 20U,
+  config~ : OptimizeConfig = OptimizeConfig::o1(),
+  function_diff_limit~ : UInt32 = 20U,
 ) -> Result[OptimizeMetadataReport, WiteError] {
   try {
     let strip_stage = run_optimize_stage_raise(

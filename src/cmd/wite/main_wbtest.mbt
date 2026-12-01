@@ -470,7 +470,7 @@ extern "js" fn js_run_command_in_dir(
 
 ///|
 priv struct CommandRunResult {
-  status : Int
+  status : Int32
   stdout : String
   stderr : String
 }
@@ -493,7 +493,7 @@ fn parse_command_run_result(raw : String) -> Result[CommandRunResult, String] {
     return Err("invalid command result format: " + raw)
   }
   let status = parse_uint_or_exit(parts[1], "command status").reinterpret_as_int()
-  Ok({ status, stdout: parts[2], stderr: parts[3] })
+  Ok({ status, stdout: parts[2], stderr: parts[3], })
 }
 
 ///|
@@ -516,7 +516,7 @@ test "new --moonbit generates buildable moonbit guest template" {
   }
   (temp_dir + "/wite.config.ts") |> @fs.path_exists |> assert_true
   (temp_dir + "/main.wac") |> @fs.path_exists |> assert_true
-  (temp_dir + "/guest/moonbit/moon.mod.json") |> @fs.path_exists |> assert_true
+  (temp_dir + "/guest/moonbit/moon.mod") |> @fs.path_exists |> assert_true
   let raw = js_run_command_in_dir(
     "moon",
     "build\t--target\tjs",
@@ -527,7 +527,7 @@ test "new --moonbit generates buildable moonbit guest template" {
     Err(msg) => {
       js_remove_dir_recursive(temp_dir)
       fail("failed to run moon build in moonbit template: " + msg)
-      { status: -1, stdout: "", stderr: "" }
+      { status: -1, stdout: "", stderr: "", }
     }
   }
   js_remove_dir_recursive(temp_dir)
@@ -571,7 +571,7 @@ test "new --rust generates cargo-component template and build command works" {
     Err(msg) => {
       js_remove_dir_recursive(temp_dir)
       fail("failed to run cargo component build: " + msg)
-      { status: -1, stdout: "", stderr: "" }
+      { status: -1, stdout: "", stderr: "", }
     }
   }
   if result.status != 0 {
@@ -588,7 +588,7 @@ test "new --rust generates cargo-component template and build command works" {
         Err(msg) => {
           js_remove_dir_recursive(temp_dir)
           fail("failed to run fallback cargo build: " + msg)
-          { status: -1, stdout: "", stderr: "" }
+          { status: -1, stdout: "", stderr: "", }
         }
       }
       js_remove_dir_recursive(temp_dir)
@@ -837,7 +837,7 @@ fn parse_example_sample_app_workspace(
   if parts.length() < 4 {
     return Err("invalid sample app workspace format: " + raw)
   }
-  Ok({ temp_dir: parts[1], main_wac_path: parts[2], output_path: parts[3] })
+  Ok({ temp_dir: parts[1], main_wac_path: parts[2], output_path: parts[3], })
 }
 
 ///|

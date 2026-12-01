@@ -44,7 +44,7 @@ test "fixture: zlib optimize -O1 reduces size" {
   guard read_fixture("bench/corpus/core/binaryen/zlib.wasm") is Some(bytes) else {
     return
   }
-  let config = OptimizeConfig::o1()
+  let config = @core.OptimizeConfig::o1()
   let result = @wite_analyze.optimize_for_size(bytes, config~).unwrap()
   assert_eq(result.before_size, 171100U)
   // O1 should significantly reduce zlib
@@ -57,7 +57,7 @@ test "fixture: zlib optimize -O0 preserves size" {
   guard read_fixture("bench/corpus/core/binaryen/zlib.wasm") is Some(bytes) else {
     return
   }
-  let config = OptimizeConfig::o0()
+  let config = @core.OptimizeConfig::o0()
   let result = @wite_analyze.optimize_for_size(bytes, config~).unwrap()
   assert_eq(result.before_size, 171100U)
   // O0 should not change size (no passes enabled)
@@ -107,7 +107,7 @@ test "fixture: zlib optimize metadata shows pass gains" {
   guard read_fixture("bench/corpus/core/binaryen/zlib.wasm") is Some(bytes) else {
     return
   }
-  let config = OptimizeConfig::o1()
+  let config = @core.OptimizeConfig::o1()
   let report = @wite_analyze.analyze_optimize_metadata(
     bytes,
     config~,
@@ -147,7 +147,7 @@ test "fixture: gc_target_feature optimize -O1 handles small module" {
     is Some(bytes) else {
     return
   }
-  let config = OptimizeConfig::o1()
+  let config = @core.OptimizeConfig::o1()
   let result = @wite_analyze.optimize_for_size(bytes, config~).unwrap()
   assert_eq(result.before_size, 91U)
   assert_true(result.after_size <= 91U)
@@ -161,7 +161,7 @@ test "fixture: component profile matches expected structure" {
     is Some(bytes) else {
     return
   }
-  let profile = profile_component(bytes).unwrap()
+  let profile = @core.profile_component(bytes).unwrap()
   assert_eq(profile.total_bytes, 26993U)
   assert_true(profile.import_count > 0U)
   assert_true(profile.export_count > 0U)
@@ -175,7 +175,7 @@ test "fixture: component function sizes per core module" {
     is Some(bytes) else {
     return
   }
-  let reports = analyze_component_function_sizes(bytes).unwrap()
+  let reports = @core.analyze_component_function_sizes(bytes).unwrap()
   assert_true(reports.length() > 0)
   // At least one core module should have functions
   let total_funcs = reports
@@ -190,7 +190,7 @@ test "fixture: component call graphs per core module" {
     is Some(bytes) else {
     return
   }
-  let reports = analyze_component_call_graphs(bytes).unwrap()
+  let reports = @core.analyze_component_call_graphs(bytes).unwrap()
   assert_true(reports.length() > 0)
   // At least one core module should have local functions
   let total_local = reports
@@ -207,7 +207,7 @@ test "fixture: hello.component profile has multiple core modules" {
     is Some(bytes) else {
     return
   }
-  let profile = profile_component(bytes).unwrap()
+  let profile = @core.profile_component(bytes).unwrap()
   assert_eq(profile.total_bytes, 31400U)
   // hello.component is composed — should have at least 1 core module
   assert_true(profile.core_module_count >= 1U)
@@ -219,8 +219,8 @@ test "fixture: hello.component optimize does not regress size" {
     is Some(bytes) else {
     return
   }
-  let config = OptimizeConfig::o1()
-  let result = optimize_component_for_size(bytes, config~).unwrap()
+  let config = @core.OptimizeConfig::o1()
+  let result = @core.optimize_component_for_size(bytes, config~).unwrap()
   assert_eq(result.before_size, 31400U)
   assert_true(result.after_size <= result.before_size)
 }
@@ -231,7 +231,7 @@ test "fixture: hello.component root policy has candidates" {
     is Some(bytes) else {
     return
   }
-  let policy = analyze_component_root_policy(bytes).unwrap()
+  let policy = @core.analyze_component_root_policy(bytes).unwrap()
   assert_true(policy.component_exports.length() > 0)
   assert_true(policy.root_name_candidates.length() > 0)
 }
@@ -260,9 +260,18 @@ test "fixture: optimize presets produce decreasing sizes for zlib" {
   guard read_fixture("bench/corpus/core/binaryen/zlib.wasm") is Some(bytes) else {
     return
   }
-  let o0 = @wite_analyze.optimize_for_size(bytes, config=OptimizeConfig::o0()).unwrap()
-  let o1 = @wite_analyze.optimize_for_size(bytes, config=OptimizeConfig::o1()).unwrap()
-  let o2 = @wite_analyze.optimize_for_size(bytes, config=OptimizeConfig::o2()).unwrap()
+  let o0 = @wite_analyze.optimize_for_size(
+    bytes,
+    config=@core.OptimizeConfig::o0(),
+  ).unwrap()
+  let o1 = @wite_analyze.optimize_for_size(
+    bytes,
+    config=@core.OptimizeConfig::o1(),
+  ).unwrap()
+  let o2 = @wite_analyze.optimize_for_size(
+    bytes,
+    config=@core.OptimizeConfig::o2(),
+  ).unwrap()
   // O0 should be largest (no optimization)
   assert_true(o0.after_size >= o1.after_size)
   // O1 includes DCE so should be smaller than O2 (which has less aggressive DCE)
@@ -344,7 +353,10 @@ test "snapshot: zlib optimize -O1 exact after size" {
   guard read_fixture("bench/corpus/core/binaryen/zlib.wasm") is Some(bytes) else {
     return
   }
-  let r = @wite_analyze.optimize_for_size(bytes, config=OptimizeConfig::o1()).unwrap()
+  let r = @wite_analyze.optimize_for_size(
+    bytes,
+    config=@core.OptimizeConfig::o1(),
+  ).unwrap()
   inspect(r.before_size, content="171100")
   // Pin the optimized size — if optimizer changes, update this
   inspect(
@@ -361,7 +373,7 @@ test "snapshot: component profile exact values" {
     is Some(bytes) else {
     return
   }
-  let p = profile_component(bytes).unwrap()
+  let p = @core.profile_component(bytes).unwrap()
   inspect(p.total_bytes, content="26993")
   inspect(
     p.core_module_count,
@@ -383,7 +395,7 @@ test "snapshot: hello.component profile exact values" {
     is Some(bytes) else {
     return
   }
-  let p = profile_component(bytes).unwrap()
+  let p = @core.profile_component(bytes).unwrap()
   inspect(p.total_bytes, content="31400")
   inspect(
     p.core_module_count,

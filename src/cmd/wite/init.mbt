@@ -49,7 +49,7 @@ fn write_init_file(path : String, content : String, force : Bool) -> Bool {
       println(
         "failed to write file: " + path + " (" + @debug.render(Repr(e)) + ")",
       )
-      @sys.exit(1)
+      @env.exit(1)
     }
   }
   true
@@ -66,7 +66,7 @@ fn run_init_command(args : Array[String]) -> Unit {
     }
     println("unknown init option: " + arg)
     print_usage()
-    @sys.exit(1)
+    @env.exit(1)
   }
   let config_path = "wite.config.ts"
   let wac_path = "main.wac"

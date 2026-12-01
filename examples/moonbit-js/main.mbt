@@ -1,10 +1,10 @@
 ///|
-pub fn add(a : Int, b : Int) -> Int {
+pub fn add(a : Int32, b : Int32) -> Int32 {
   a + b
 }
 
 ///|
-pub fn fib(n : Int) -> Int {
+pub fn fib(n : Int32) -> Int32 {
   if n <= 1 {
     n
   } else {

@@ -1,8 +1,5 @@
 options(
-  "link": {
-    "wasm": {
-      "exports": ["add", "fib"],
-      "export-memory-name": "memory",
-    },
+  link: {
+    "wasm": { "exports": [ "add", "fib" ], "export-memory-name": "memory" },
   },
 )

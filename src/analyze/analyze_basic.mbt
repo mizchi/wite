@@ -1,4 +1,5 @@
 ///|
+#warnings("-result_error_return")
 pub fn analyze_section_sizes(
   bytes : Bytes,
 ) -> Result[Array[SectionSize], WiteError] {
@@ -13,14 +14,16 @@ pub fn analyze_section_sizes(
 }
 
 ///|
+#warnings("-result_error_return")
 pub fn optimize_for_size(
   bytes : Bytes,
-  config? : OptimizeConfig = OptimizeConfig::default(),
+  config~ : OptimizeConfig = OptimizeConfig::default(),
 ) -> Result[OptimizeResult, WiteError] {
   @wite_optimize.optimize_for_size(bytes, config~)
 }
 
 ///|
+#warnings("-result_error_return")
 pub fn profile_module(bytes : Bytes) -> Result[ModuleProfile, WiteError] {
   try {
     let sections = parse_core_sections_raise(bytes)
@@ -60,6 +63,7 @@ pub fn profile_module(bytes : Bytes) -> Result[ModuleProfile, WiteError] {
 }
 
 ///|
+#warnings("-result_error_return")
 pub fn analyze_function_sizes(
   bytes : Bytes,
 ) -> Result[Array[FunctionSize], WiteError] {
@@ -67,9 +71,9 @@ pub fn analyze_function_sizes(
     let sections = parse_core_sections_raise(bytes)
     let mut imported_function_count = 0U
     let mut local_function_count = 0U
-    let mut code_body_sizes : Array[UInt] = []
-    let export_names : Map[UInt, Array[String]] = Map([])
-    let function_names : Map[UInt, String] = Map([])
+    let mut code_body_sizes : Array[UInt32] = []
+    let export_names : Map[UInt32, Array[String]] = Map([])
+    let function_names : Map[UInt32, String] = Map([])
     for section in sections {
       let payload = bytes[section.payload_start:section.section_end].to_owned()
       match section.section_id {

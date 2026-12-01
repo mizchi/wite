@@ -54,10 +54,9 @@ fn parse_new_command_options(
 ///|
 fn new_moonbit_moon_mod_template_text() -> String {
   let template =
-    #|{
-    #|  "name": "app/moonbit-guest",
-    #|  "version": "0.1.0"
-    #|}
+    #|name = "app/moonbit-guest"
+    #|
+    #|version = "0.1.0"
     #|
   template
 }
@@ -163,15 +162,15 @@ fn collect_new_template_files(
   template : NewTemplateKind,
 ) -> Array[NewTemplateFile] {
   let files : Array[NewTemplateFile] = [
-    { path: ".gitignore", content: new_gitignore_template_text(template) },
-    { path: "wite.config.ts", content: init_wite_config_template_text() },
-    { path: "main.wac", content: init_main_wac_template_text() },
+    { path: ".gitignore", content: new_gitignore_template_text(template), },
+    { path: "wite.config.ts", content: init_wite_config_template_text(), },
+    { path: "main.wac", content: init_main_wac_template_text(), },
   ]
   match template {
     NewTemplateKind::Moonbit =>
       files
       ..push({
-        path: "guest/moonbit/moon.mod.json",
+        path: "guest/moonbit/moon.mod",
         content: new_moonbit_moon_mod_template_text(),
       })
       ..push({
@@ -211,8 +210,8 @@ fn run_new_command(args : Array[String]) -> Unit {
     Err(msg) => {
       println(msg)
       print_usage()
-      @sys.exit(1)
-      { force: false, template: NewTemplateKind::Moonbit }
+      @env.exit(1)
+      { force: false, template: NewTemplateKind::Moonbit, }
     }
   }
   let files = collect_new_template_files(options.template)

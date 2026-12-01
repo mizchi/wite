@@ -39,7 +39,7 @@ fn make_shifted_args(args : Array[String], subcmd : String) -> Array[String] {
 async fn run_analyze_command(args : Array[String]) -> Unit {
   if args.length() < 3 {
     print_analyze_usage()
-    @sys.exit(1)
+    @env.exit(1)
   }
   let second = args[2]
   // Handle -h flag
@@ -63,7 +63,7 @@ async fn run_analyze_subcommand(args : Array[String], subcmd : String) -> Unit {
     "host" => {
       if shifted.length() < 3 {
         print_analyze_usage()
-        @sys.exit(1)
+        @env.exit(1)
       }
       let limit = if shifted.length() >= 4 {
         parse_uint_or_exit(shifted[3], "limit")
@@ -75,7 +75,7 @@ async fn run_analyze_subcommand(args : Array[String], subcmd : String) -> Unit {
     "opt" => {
       if shifted.length() < 3 {
         print_analyze_usage()
-        @sys.exit(1)
+        @env.exit(1)
       }
       let mut config = @wite_core.OptimizeConfig::o1()
       let mut diff_limit = 20U
@@ -95,7 +95,7 @@ async fn run_analyze_subcommand(args : Array[String], subcmd : String) -> Unit {
     "deep" => {
       if shifted.length() < 3 {
         print_analyze_usage()
-        @sys.exit(1)
+        @env.exit(1)
       }
       let limit = if shifted.length() >= 4 {
         parse_uint_or_exit(shifted[3], "limit")
@@ -108,7 +108,7 @@ async fn run_analyze_subcommand(args : Array[String], subcmd : String) -> Unit {
     "top-functions" => {
       if shifted.length() < 3 {
         print_analyze_usage()
-        @sys.exit(1)
+        @env.exit(1)
       }
       let limit = if shifted.length() >= 4 {
         parse_uint_or_exit(shifted[3], "limit")
@@ -120,7 +120,7 @@ async fn run_analyze_subcommand(args : Array[String], subcmd : String) -> Unit {
     "function-gap" => {
       if shifted.length() < 4 {
         print_analyze_usage()
-        @sys.exit(1)
+        @env.exit(1)
       }
       let limit = if shifted.length() >= 5 {
         parse_uint_or_exit(shifted[4], "limit")
@@ -132,7 +132,7 @@ async fn run_analyze_subcommand(args : Array[String], subcmd : String) -> Unit {
     "block-sizes" => {
       if shifted.length() < 3 {
         print_analyze_usage()
-        @sys.exit(1)
+        @env.exit(1)
       }
       let limit = if shifted.length() >= 4 {
         parse_uint_or_exit(shifted[3], "limit")
@@ -144,7 +144,7 @@ async fn run_analyze_subcommand(args : Array[String], subcmd : String) -> Unit {
     "callgraph" => {
       if shifted.length() < 3 {
         print_analyze_usage()
-        @sys.exit(1)
+        @env.exit(1)
       }
       let limit = if shifted.length() >= 4 {
         parse_uint_or_exit(shifted[3], "limit")
@@ -158,7 +158,7 @@ async fn run_analyze_subcommand(args : Array[String], subcmd : String) -> Unit {
     "dce-report" => {
       if shifted.length() < 3 {
         print_analyze_usage()
-        @sys.exit(1)
+        @env.exit(1)
       }
       let limit = if shifted.length() >= 4 {
         parse_uint_or_exit(shifted[3], "limit")
@@ -170,7 +170,7 @@ async fn run_analyze_subcommand(args : Array[String], subcmd : String) -> Unit {
     "runtime-profile" => {
       if shifted.length() < 3 {
         print_analyze_usage()
-        @sys.exit(1)
+        @env.exit(1)
       }
       let mut iterations = 50U
       let mut has_iterations = false
@@ -180,13 +180,13 @@ async fn run_analyze_subcommand(args : Array[String], subcmd : String) -> Unit {
           ()
         } else if arg.has_prefix("--") {
           println("unknown runtime-profile option: " + arg)
-          @sys.exit(1)
+          @env.exit(1)
         } else if !has_iterations {
           iterations = parse_uint_or_exit(arg, "iterations")
           has_iterations = true
         } else {
           println("unexpected runtime-profile argument: " + arg)
-          @sys.exit(1)
+          @env.exit(1)
         }
       }
       let scenarios = parse_runtime_profile_scenarios(shifted, 3)
@@ -195,7 +195,7 @@ async fn run_analyze_subcommand(args : Array[String], subcmd : String) -> Unit {
     "hot-size" => {
       if shifted.length() < 3 {
         print_analyze_usage()
-        @sys.exit(1)
+        @env.exit(1)
       }
       let mut iterations = 50U
       let mut limit = 20U
@@ -207,7 +207,7 @@ async fn run_analyze_subcommand(args : Array[String], subcmd : String) -> Unit {
           ()
         } else if arg.has_prefix("--") {
           println("unknown hot-size option: " + arg)
-          @sys.exit(1)
+          @env.exit(1)
         } else if !has_iterations {
           iterations = parse_uint_or_exit(arg, "iterations")
           has_iterations = true
@@ -216,7 +216,7 @@ async fn run_analyze_subcommand(args : Array[String], subcmd : String) -> Unit {
           has_limit = true
         } else {
           println("unexpected hot-size argument: " + arg)
-          @sys.exit(1)
+          @env.exit(1)
         }
       }
       let scenarios = parse_runtime_profile_scenarios(shifted, 3)
@@ -225,14 +225,14 @@ async fn run_analyze_subcommand(args : Array[String], subcmd : String) -> Unit {
     "component" => {
       if shifted.length() < 3 {
         print_analyze_usage()
-        @sys.exit(1)
+        @env.exit(1)
       }
       run_component_profile_command(shifted[2])
     }
     "component-top-functions" => {
       if shifted.length() < 3 {
         print_analyze_usage()
-        @sys.exit(1)
+        @env.exit(1)
       }
       let limit = if shifted.length() >= 4 {
         parse_uint_or_exit(shifted[3], "limit")
@@ -244,7 +244,7 @@ async fn run_analyze_subcommand(args : Array[String], subcmd : String) -> Unit {
     "component-callgraph" => {
       if shifted.length() < 3 {
         print_analyze_usage()
-        @sys.exit(1)
+        @env.exit(1)
       }
       let limit = if shifted.length() >= 4 {
         parse_uint_or_exit(shifted[3], "limit")
@@ -257,7 +257,7 @@ async fn run_analyze_subcommand(args : Array[String], subcmd : String) -> Unit {
     "contract" => {
       if shifted.length() < 4 {
         print_analyze_usage()
-        @sys.exit(1)
+        @env.exit(1)
       }
       run_contract(shifted[2], shifted[3])
     }
@@ -265,7 +265,7 @@ async fn run_analyze_subcommand(args : Array[String], subcmd : String) -> Unit {
     "root-policy" => run_root_policy(shifted)
     _ => {
       print_analyze_usage()
-      @sys.exit(1)
+      @env.exit(1)
     }
   }
 }
@@ -299,7 +299,7 @@ async fn run_analyze_view_command(args : Array[String]) -> Unit {
     if arg == "--kind" {
       if i + 1 >= merged_flags.length() {
         println("missing value after --kind")
-        @sys.exit(1)
+        @env.exit(1)
       }
       kind = parse_binary_kind_or_exit(merged_flags[i + 1], "analyze kind")
       i += 2
@@ -315,7 +315,7 @@ async fn run_analyze_view_command(args : Array[String]) -> Unit {
         Some(v) => view = v
         None => {
           println("unknown analyze view: " + name.to_owned())
-          @sys.exit(1)
+          @env.exit(1)
         }
       }
     } else {
@@ -341,7 +341,7 @@ async fn run_analyze_view_command(args : Array[String]) -> Unit {
                         safe_mode = true
                       } else if arg.has_prefix("--") {
                         println("unknown analyze option: " + arg)
-                        @sys.exit(1)
+                        @env.exit(1)
                       } else {
                         positional.push(arg)
                       }
@@ -362,13 +362,13 @@ async fn run_analyze_view_command(args : Array[String]) -> Unit {
     if kind is BinaryKind::Component {
       println("supported component analyze views: summary|functions|callgraph")
     }
-    @sys.exit(1)
+    @env.exit(1)
   }
   match view {
     AnalyzeView::Summary =>
       if positional.length() > 0 {
         println("unexpected analyze argument: " + positional[0])
-        @sys.exit(1)
+        @env.exit(1)
       }
     AnalyzeView::Deep
     | AnalyzeView::Functions
@@ -378,7 +378,7 @@ async fn run_analyze_view_command(args : Array[String]) -> Unit {
     | AnalyzeView::Dce => {
       if positional.length() > 1 {
         println("unexpected analyze argument: " + positional[1])
-        @sys.exit(1)
+        @env.exit(1)
       }
       if positional.length() == 1 {
         limit = parse_uint_or_exit(positional[0], "limit")
@@ -387,7 +387,7 @@ async fn run_analyze_view_command(args : Array[String]) -> Unit {
     AnalyzeView::Pipeline => {
       if positional.length() > 2 {
         println("unexpected analyze argument: " + positional[2])
-        @sys.exit(1)
+        @env.exit(1)
       }
       if positional.length() >= 1 {
         match
@@ -404,7 +404,7 @@ async fn run_analyze_view_command(args : Array[String]) -> Unit {
             diff_limit = parse_uint_or_exit(positional[0], "diff-limit")
             if positional.length() == 2 {
               println("unexpected analyze argument: " + positional[1])
-              @sys.exit(1)
+              @env.exit(1)
             }
           }
         }
@@ -413,12 +413,12 @@ async fn run_analyze_view_command(args : Array[String]) -> Unit {
     AnalyzeView::Keep =>
       if positional.length() > 0 {
         println("unexpected analyze argument: " + positional[0])
-        @sys.exit(1)
+        @env.exit(1)
       }
     AnalyzeView::Retain => {
       if positional.length() > 1 {
         println("unexpected analyze argument: " + positional[1])
-        @sys.exit(1)
+        @env.exit(1)
       }
       if positional.length() == 1 {
         limit = parse_uint_or_exit(positional[0], "limit")
@@ -438,7 +438,7 @@ async fn run_analyze_view_command(args : Array[String]) -> Unit {
             analyze_view_name(view) +
             "' is not supported for kind=component",
           )
-          @sys.exit(1)
+          @env.exit(1)
         }
       }
     BinaryKind::Auto | BinaryKind::Core =>

@@ -1,6 +1,6 @@
 ///|
 #borrow(cmd)
-extern "C" fn c_system(cmd : Bytes) -> Int = "wite_system_ffi"
+extern "C" fn c_system(cmd : Bytes) -> Int32 = "wite_system_ffi"
 
 ///|
 fn to_c_string(s : String) -> Bytes {
@@ -50,19 +50,19 @@ fn shell_quote(s : String) -> String {
 }
 
 ///|
-fn run_shell_cmd(cmd : String) -> Int {
+fn run_shell_cmd(cmd : String) -> Int32 {
   let cmd_bytes = to_c_string(cmd)
   c_system(cmd_bytes)
 }
 
 ///|
-fn js_set_process_exit_code(_code : Int) -> Unit {
-  // no-op: @sys.exit handles process exit in native
+fn js_set_process_exit_code(_code : Int32) -> Unit {
+  // no-op: @env.exit handles process exit in native
 }
 
 ///|
-fn js_force_process_exit(code : Int) -> Unit {
-  @sys.exit(code)
+fn js_force_process_exit(code : Int32) -> Unit {
+  @env.exit(code)
 }
 
 ///|

@@ -28,7 +28,7 @@ fn load_wite_config_or_exit(path : String) -> @wite_config.WiteConfigFile {
         @debug.render(Repr(e)) +
         ")",
       )
-      @sys.exit(1)
+      @env.exit(1)
       ""
     }
   }
@@ -36,7 +36,7 @@ fn load_wite_config_or_exit(path : String) -> @wite_config.WiteConfigFile {
     Ok(config) => config
     Err(msg) => {
       println("failed to parse config file: " + path + " (" + msg + ")")
-      @sys.exit(1)
+      @env.exit(1)
       @wite_config.empty_wite_config_file()
     }
   }
@@ -50,7 +50,7 @@ fn parse_config_selection_flags_or_exit(
     Ok(selection) => selection
     Err(msg) => {
       println(msg)
-      @sys.exit(1)
+      @env.exit(1)
       panic()
     }
   }
@@ -128,7 +128,7 @@ fn read_bytes_or_exit(path : String) -> Bytes {
       println(
         "failed to read file: " + path + " (" + @debug.render(Repr(e)) + ")",
       )
-      @sys.exit(1)
+      @env.exit(1)
       b""
     }
   }
@@ -153,7 +153,7 @@ fn pad_two_digits_u64(value : UInt64) -> String {
 }
 
 ///|
-fn format_percent(numerator : UInt, denominator : UInt) -> String {
+fn format_percent(numerator : UInt32, denominator : UInt32) -> String {
   if denominator == 0U {
     return "0.00%"
   }
@@ -166,7 +166,7 @@ fn format_percent(numerator : UInt, denominator : UInt) -> String {
 ///|
 fn print_section_sizes_with_share(
   sections : Array[@wite_core.SectionSize],
-  total_bytes : UInt,
+  total_bytes : UInt32,
 ) -> Unit {
   for section in sections {
     println(
@@ -184,8 +184,8 @@ fn print_section_sizes_with_share(
 ///|
 fn print_custom_section_breakdown(
   sections : Array[@wite_core.CustomSectionBreakdown],
-  total_bytes : UInt,
-  limit : UInt,
+  total_bytes : UInt32,
+  limit : UInt32,
 ) -> Unit {
   if sections.length() == 0 {
     println("  custom sections: (none)")
@@ -218,8 +218,8 @@ fn print_custom_section_breakdown(
 ///|
 fn print_opcode_stats(
   stats : Array[@wite_core.OpcodeStat],
-  total_instruction_bytes : UInt,
-  limit : UInt,
+  total_instruction_bytes : UInt32,
+  limit : UInt32,
 ) -> Unit {
   if stats.length() == 0 {
     println("  opcode mix: (none)")
@@ -249,7 +249,7 @@ fn print_opcode_stats(
 }
 
 ///|
-fn format_root_preview(roots : Array[UInt], limit : UInt) -> String {
+fn format_root_preview(roots : Array[UInt32], limit : UInt32) -> String {
   if roots.length() == 0 {
     return "(none)"
   }
@@ -309,7 +309,7 @@ fn print_call_graph_summary(summary : @wite_core.CallGraphSummary) -> Unit {
 ///|
 fn print_host_code_hints(
   hints : Array[@wite_core.HostCodeHint],
-  limit : UInt,
+  limit : UInt32,
 ) -> Unit {
   if hints.length() == 0 {
     println("  hints: (none)")

@@ -128,7 +128,7 @@ fn parse_binary_kind_or_exit(value : String, label : String) -> BinaryKind {
     Some(kind) => kind
     None => {
       println("invalid " + label + ": " + value)
-      @sys.exit(1)
+      @env.exit(1)
       BinaryKind::Auto
     }
   }
@@ -154,7 +154,7 @@ fn extract_binary_kind_flags(
     if flag == "--kind" {
       if i + 1 >= flags.length() {
         println("missing value after --kind")
-        @sys.exit(1)
+        @env.exit(1)
       }
       kind = parse_binary_kind_or_exit(flags[i + 1], label)
       i += 2
@@ -168,7 +168,7 @@ fn extract_binary_kind_flags(
     out.push(flag)
     i += 1
   }
-  { kind, flags: out }
+  { kind, flags: out, }
 }
 
 ///|
@@ -249,7 +249,7 @@ fn parse_opt_level_or_exit(token : String) -> @wite_core.OptimizeConfig {
     Some(config) => config
     None => {
       println("invalid opt-level: " + token)
-      @sys.exit(1)
+      @env.exit(1)
       @wite_core.OptimizeConfig::o1()
     }
   }

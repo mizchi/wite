@@ -104,7 +104,7 @@ fn parse_wasm_dependency_spec(raw : String) -> WasmDependencySpec? {
         if @oci_types.PackageName::parse(colon_name) is None {
           return None
         }
-        return Some({ ns, name, version })
+        return Some({ ns, name, version, })
       }
       _ => return None
     }
@@ -118,7 +118,7 @@ fn parse_wasm_dependency_spec(raw : String) -> WasmDependencySpec? {
     _ => return None
   }
   let parsed = @oci_types.PackageName::parse(base)
-  parsed.map(pkg => { ns: pkg.ns, name: pkg.name, version })
+  parsed.map(pkg => { ns: pkg.ns, name: pkg.name, version, })
 }
 
 ///|
@@ -163,7 +163,7 @@ fn parse_dependency_input(
   default_protocol : DependencyProtocol,
 ) -> ParsedDependencyInput? {
   if parse_https_dependency_url(raw) is Some((host, spec)) {
-    return Some({ protocol: default_protocol, spec, host: Some(host) })
+    return Some({ protocol: default_protocol, spec, host: Some(host), })
   }
   let text = raw.trim().to_owned()
   if text.is_empty() {
@@ -253,10 +253,10 @@ fn build_verify_package_spec(spec : WasmDependencySpec) -> String {
 }
 
 ///|
-fn exit_process(code : Int) -> Unit {
+fn exit_process(code : Int32) -> Unit {
   js_set_process_exit_code(code)
   js_force_process_exit(code)
-  @sys.exit(code)
+  @env.exit(code)
 }
 
 ///|
@@ -727,7 +727,7 @@ fn parse_deps_verify_command_options(
     }
     return Err("unexpected deps verify argument: " + arg)
   }
-  Ok({ config_path, fail_fast })
+  Ok({ config_path, fail_fast, })
 }
 
 ///|
@@ -809,11 +809,11 @@ fn parse_deps_sync_command_options(
   if normalized_output_dir.is_empty() {
     return Err("deps sync output dir must not be empty")
   }
-  Ok({ config_path, output_dir: normalized_output_dir, fail_fast, verify })
+  Ok({ config_path, output_dir: normalized_output_dir, fail_fast, verify, })
 }
 
 ///|
-fn compare_dep_config_entry(a : DepConfigEntry, b : DepConfigEntry) -> Int {
+fn compare_dep_config_entry(a : DepConfigEntry, b : DepConfigEntry) -> Int32 {
   a.name.compare(b.name)
 }
 
@@ -834,7 +834,7 @@ fn collect_dep_entries_from_config_json(
   let mut invalid_key : String? = None
   deps.each((name, value) => {
     match value {
-      Json::String(url) => out.push({ name, url })
+      Json::String(url) => out.push({ name, url, })
       _ => if invalid_key is None { invalid_key = Some(name) }
     }
   })
@@ -913,7 +913,7 @@ fn path_dirname(path : String) -> String {
 ///|
 fn parse_wac_package_name(pkg_name : String) -> WasmDependencySpec? {
   match @wite_bundle.parse_wac_package_name(pkg_name) {
-    Some((ns, name)) => Some({ ns, name, version: "latest" })
+    Some((ns, name)) => Some({ ns, name, version: "latest", })
     None => None
   }
 }
@@ -967,7 +967,7 @@ fn build_wac_dependency_lookup(
             ")",
           )
         }
-      None => lookup.set(pkg_name, { url: entry.url, host, spec })
+      None => lookup.set(pkg_name, { url: entry.url, host, spec, })
     }
   }
   Ok(lookup)
@@ -978,7 +978,7 @@ pub fn materialize_wac_dependencies_from_config(
   config_path : String,
   wac_path : String,
   best_effort : Bool,
-) -> Result[UInt, String] {
+) -> Result[UInt32, String] {
   let config_json = load_config_json_for_add(config_path)
   let entries = match collect_dep_entries_from_config_json(config_json) {
     Ok(v) => v
@@ -1108,7 +1108,7 @@ pub async fn run_add_command(
         resolved_url: "https://wa.dev/wasi:http",
         parsed: {
           protocol: DependencyProtocol::Wkg,
-          spec: { ns: "wasi", name: "http", version: "latest" },
+          spec: { ns: "wasi", name: "http", version: "latest", },
           host: Some("wa.dev"),
         },
         verify: false,
@@ -1162,7 +1162,7 @@ async fn run_deps_verify_command(
       println(msg)
       usage_printer()
       exit_process(1)
-      { config_path: "wite.config.jsonc", fail_fast: false }
+      { config_path: "wite.config.jsonc", fail_fast: false, }
     }
   }
   let config = load_config_json_for_add(options.config_path)

@@ -1,7 +1,7 @@
 ///|
 test "build wac dep target path follows deps layout" {
   assert_eq(
-    build_wac_dep_target_path("examples/compose", "example", "hello"),
+    @bundle.build_wac_dep_target_path("examples/compose", "example", "hello"),
     "examples/compose/deps/example/hello.wasm",
   )
 }
@@ -14,7 +14,7 @@ test "collect wac new package names extracts instantiated packages" {
     #|let greeter = new example:greeter { hello: hello.hello };
     #|export greeter.greet;
     #|
-  guard collect_wac_new_package_names(source) is Ok(packages) else {
+  guard @bundle.collect_wac_new_package_names(source) is Ok(packages) else {
     fail("expected valid wac package extraction")
   }
   assert_eq(packages, ["example:hello", "example:greeter"])
@@ -22,12 +22,12 @@ test "collect wac new package names extracts instantiated packages" {
 
 ///|
 test "parse wac package name accepts namespace and name" {
-  guard parse_wac_package_name("example:hello") is Some((ns, name)) else {
+  guard @bundle.parse_wac_package_name("example:hello") is Some((ns, name)) else {
     fail("expected valid package name")
   }
   assert_eq(ns, "example")
   assert_eq(name, "hello")
-  assert_true(parse_wac_package_name("invalid") is None)
+  assert_true(@bundle.parse_wac_package_name("invalid") is None)
 }
 
 ///|
@@ -49,10 +49,10 @@ test "compose wac source matches compose wac file output" {
   let main_wac_path = fixture_dir + "/main.wac"
   main_wac_path |> @fs.path_exists |> assert_true
   let source = @fs.read_file_to_string(main_wac_path)
-  guard compose_wac_file(main_wac_path) is Ok(from_file) else {
+  guard @bundle.compose_wac_file(main_wac_path) is Ok(from_file) else {
     fail("expected compose_wac_file to succeed")
   }
-  guard compose_wac_source(source, fixture_dir) is Ok(from_source) else {
+  guard @bundle.compose_wac_source(source, fixture_dir) is Ok(from_source) else {
     fail("expected compose_wac_source to succeed")
   }
   assert_true(bytes_equal(from_file, from_source))
@@ -64,7 +64,7 @@ test "compose wac source returns parse error for invalid source" {
     #|package example:composition;
     #|let broken = new example:hello {
     #|
-  guard compose_wac_source(broken_source, ".") is Err(msg) else {
+  guard @bundle.compose_wac_source(broken_source, ".") is Err(msg) else {
     fail("expected compose_wac_source parse failure")
   }
   assert_true(!msg.is_empty())

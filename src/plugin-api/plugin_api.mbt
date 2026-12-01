@@ -13,7 +13,7 @@ fn val_type_name(b : Byte) -> String {
 }
 
 ///|
-fn export_kind_name(kind : UInt) -> String {
+fn export_kind_name(kind : UInt32) -> String {
   match kind {
     0U => "function"
     1U => "table"
@@ -24,7 +24,7 @@ fn export_kind_name(kind : UInt) -> String {
 }
 
 ///|
-fn import_kind_name(kind : UInt) -> String {
+fn import_kind_name(kind : UInt32) -> String {
   match kind {
     0U => "function"
     1U => "table"
@@ -80,18 +80,18 @@ fn is_component_header(bytes : Bytes) -> Bool {
 }
 
 ///|
-struct ExportEntry {
+priv struct ExportEntry {
   name : String
-  kind : UInt
-  index : UInt
+  kind : UInt32
+  index : UInt32
 }
 
 ///|
-struct ImportEntry {
+priv struct ImportEntry {
   mod_name : String
   name : String
-  kind : UInt
-  type_index : UInt?
+  kind : UInt32
+  type_index : UInt32?
 }
 
 ///|
@@ -105,7 +105,7 @@ fn parse_exports_full(
     let name = read_name(parser)
     let kind = parser.read_byte().to_uint()
     let index = parser.read_u32_leb128()
-    out.push({ name, kind, index })
+    out.push({ name, kind, index, })
   }
   out
 }
@@ -113,7 +113,7 @@ fn parse_exports_full(
 ///|
 fn read_name(parser : @wite_optimize.Cursor) -> String raise @wite.WiteError {
   let name_len = parser.read_u32_leb128()
-  let name_len_int = UInt::reinterpret_as_int(name_len)
+  let name_len_int = UInt32::reinterpret_as_int(name_len)
   if name_len_int < 0 {
     raise @wite.WiteError::InvalidFormat("name length overflow")
   }
@@ -172,7 +172,7 @@ fn parse_imports_full(
     let mod_name = read_name(parser)
     let name = read_name(parser)
     let kind = parser.read_byte().to_uint()
-    let type_index : UInt? = match kind {
+    let type_index : UInt32? = match kind {
       0x00U => {
         let idx = parser.read_u32_leb128()
         Some(idx)
@@ -201,13 +201,13 @@ fn parse_imports_full(
           "unsupported import kind: " + kind.to_string(),
         )
     }
-    out.push({ mod_name, name, kind, type_index })
+    out.push({ mod_name, name, kind, type_index, })
   }
   out
 }
 
 ///|
-struct FuncSig {
+priv struct FuncSig {
   params : Array[String]
   results : Array[String]
 }
@@ -222,7 +222,7 @@ fn parse_func_types(payload : Bytes) -> Array[FuncSig] raise @wite.WiteError {
     if form != 0x60U {
       // Skip non-function types (struct 0x5f, array 0x5e)
       // by using the raw entry parser fallback
-      out.push({ params: [], results: [] })
+      out.push({ params: [], results: [], })
       // skip remaining bytes for this entry
       match form {
         0x5fU => {
@@ -253,7 +253,7 @@ fn parse_func_types(payload : Bytes) -> Array[FuncSig] raise @wite.WiteError {
     for _ in 0U..<result_count {
       results.push(val_type_name(parser.read_byte()))
     }
-    out.push({ params, results })
+    out.push({ params, results, })
   }
   out
 }
@@ -261,10 +261,10 @@ fn parse_func_types(payload : Bytes) -> Array[FuncSig] raise @wite.WiteError {
 ///|
 fn parse_function_type_indices(
   payload : Bytes,
-) -> Array[UInt] raise @wite.WiteError {
+) -> Array[UInt32] raise @wite.WiteError {
   let parser = @wite_optimize.Cursor::new(payload)
   let count = parser.read_u32_leb128()
-  let out : Array[UInt] = []
+  let out : Array[UInt32] = []
   for _ in 0U..<count {
     out.push(parser.read_u32_leb128())
   }
@@ -281,6 +281,7 @@ fn json_string_array(arr : Array[String]) -> String {
 }
 
 ///|
+#export_name("parse_wasm_metadata")
 pub fn parse_wasm_metadata(bytes : Bytes) -> String {
   if is_component_header(bytes) {
     return "{\"isComponent\":true,\"types\":[],\"imports\":[],\"exports\":[],\"functions\":[]}"
@@ -295,7 +296,7 @@ pub fn parse_wasm_metadata(bytes : Bytes) -> String {
   let mut types : Array[FuncSig] = []
   let mut imports : Array[ImportEntry] = []
   let mut exports : Array[ExportEntry] = []
-  let mut functions : Array[UInt] = []
+  let mut functions : Array[UInt32] = []
   for section in sections {
     let payload = bytes[section.payload_start:section.section_end].to_owned()
     match section.section_id {
@@ -393,12 +394,13 @@ fn is_core_module_header(bytes : Bytes) -> Bool {
 }
 
 ///|
+#export_name("extract_first_core_module")
 pub fn extract_first_core_module(bytes : Bytes) -> Bytes {
   if !is_component_header(bytes) {
-    return Bytes::new(0)
+    return Bytes::make(0, b'\x00')
   }
   let sections = @wite_optimize.parse_component_sections_raise(bytes) catch {
-    _ => return Bytes::new(0)
+    _ => return Bytes::make(0, b'\x00')
   }
   for section in sections {
     if section.section_id == 1U {
@@ -408,10 +410,5 @@ pub fn extract_first_core_module(bytes : Bytes) -> Bytes {
       }
     }
   }
-  Bytes::new(0)
-}
-
-///|
-fn main {
-  // Entry point required for is-main package; not used in library mode
+  Bytes::make(0, b'\x00')
 }

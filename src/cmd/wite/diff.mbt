@@ -2,7 +2,7 @@
 async fn run_diff_command(args : Array[String]) -> Unit {
   if args.length() < 3 {
     print_usage()
-    @sys.exit(1)
+    @env.exit(1)
   }
   let left_path = args[2]
   let mut view = DiffView::Function
@@ -20,7 +20,7 @@ async fn run_diff_command(args : Array[String]) -> Unit {
           Some(v) => view = v
           None => {
             println("unknown diff view: " + name.to_owned())
-            @sys.exit(1)
+            @env.exit(1)
           }
         }
       None =>
@@ -33,7 +33,7 @@ async fn run_diff_command(args : Array[String]) -> Unit {
                   Some(v) => baseline = Some(v)
                   None => {
                     println("unknown diff baseline: " + name.to_owned())
-                    @sys.exit(1)
+                    @env.exit(1)
                   }
                 }
               None =>
@@ -41,7 +41,7 @@ async fn run_diff_command(args : Array[String]) -> Unit {
                   Some(path) => {
                     if path.is_empty() {
                       println("wasm-opt-bin must not be empty")
-                      @sys.exit(1)
+                      @env.exit(1)
                     }
                     wasm_opt_bin_override = Some(path.to_owned())
                   }
@@ -60,7 +60,7 @@ async fn run_diff_command(args : Array[String]) -> Unit {
                           None =>
                             if arg.has_prefix("--") {
                               println("unknown diff option: " + arg)
-                              @sys.exit(1)
+                              @env.exit(1)
                             } else {
                               positional.push(arg)
                             }
@@ -73,11 +73,11 @@ async fn run_diff_command(args : Array[String]) -> Unit {
   }
   if positional.length() > 1 {
     println("unexpected diff argument: " + positional[1])
-    @sys.exit(1)
+    @env.exit(1)
   }
   if positional.length() == 1 && baseline is Some(_) {
     println("cannot combine explicit right.wasm with --baseline")
-    @sys.exit(1)
+    @env.exit(1)
   }
   let mut generated_baseline_path : String? = None
   let right_path = if positional.length() == 1 {
@@ -95,7 +95,7 @@ async fn run_diff_command(args : Array[String]) -> Unit {
       }
       None => {
         println("diff requires <right.wasm> or --baseline=wasm-opt")
-        @sys.exit(1)
+        @env.exit(1)
         ""
       }
     }

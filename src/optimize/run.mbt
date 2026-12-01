@@ -1,8 +1,8 @@
 ///|
 pub fn make_component_optimize_config(
-  base? : OptimizeConfig = OptimizeConfig::default(),
-  root_name_candidates? : Array[String] = [],
-  exclude? : Array[String] = [],
+  base~ : OptimizeConfig = OptimizeConfig::default(),
+  root_name_candidates~ : Array[String] = [],
+  exclude~ : Array[String] = [],
 ) -> OptimizeConfig {
   let merged_roots = merge_root_names(
     merge_root_names(base.closed_world_root_exports, root_name_candidates),
@@ -38,7 +38,7 @@ fn is_core_module_payload(payload : Bytes) -> Bool {
 ///|
 priv struct ComponentOptimizeRoundResult {
   bytes : Bytes
-  core_module_count : UInt
+  core_module_count : UInt32
   removed_sections : Array[String]
   observations : Array[String]
   no_change_reasons : Array[String]
@@ -113,9 +113,10 @@ fn optimize_component_for_size_round(
 }
 
 ///|
+#warnings("-result_error_return")
 pub fn optimize_for_size(
   bytes : Bytes,
-  config? : OptimizeConfig = OptimizeConfig::default(),
+  config~ : OptimizeConfig = OptimizeConfig::default(),
 ) -> Result[OptimizeResult, WiteError] {
   try {
     let rounds = if config.pass_rounds == 0U { 1U } else { config.pass_rounds }
@@ -198,7 +199,7 @@ pub fn optimize_for_size(
 pub fn optimize_auto_for_size(
   bytes : Bytes,
   config : OptimizeConfig,
-  exclude? : Array[String] = [],
+  exclude~ : Array[String] = [],
 ) -> Result[OptimizeResult, String] {
   optimize_binary_for_size(bytes, config~, exclude~)
 }
@@ -217,8 +218,8 @@ pub fn optimize_core_for_size(
 ///|
 pub fn optimize_component_for_size(
   bytes : Bytes,
-  config? : OptimizeConfig = OptimizeConfig::default(),
-  exclude? : Array[String] = [],
+  config~ : OptimizeConfig = OptimizeConfig::default(),
+  exclude~ : Array[String] = [],
 ) -> Result[OptimizeResult, String] {
   let effective_config = with_additional_closed_world_roots(config, exclude)
   let rounds = if effective_config.pass_rounds == 0U {
@@ -290,8 +291,8 @@ pub fn optimize_component_for_size(
 ///|
 pub fn optimize_binary_for_size(
   bytes : Bytes,
-  config? : OptimizeConfig = OptimizeConfig::default(),
-  exclude? : Array[String] = [],
+  config~ : OptimizeConfig = OptimizeConfig::default(),
+  exclude~ : Array[String] = [],
 ) -> Result[OptimizeResult, String] {
   if bytes.length() >= 8 &&
     bytes[0] == 0x00U.to_byte() &&
@@ -313,7 +314,7 @@ pub fn optimize_with_kind(
   bytes : Bytes,
   kind : OptimizeKind,
   config : OptimizeConfig,
-  exclude? : Array[String] = [],
+  exclude~ : Array[String] = [],
 ) -> Result[OptimizeResult, String] {
   match kind {
     OptimizeKind::Auto => optimize_auto_for_size(bytes, config, exclude~)

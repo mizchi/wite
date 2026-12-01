@@ -11,8 +11,8 @@ fn should_include_export_root(
 
 ///|
 fn map_merge_unique_u32_array(
-  target : Map[UInt, Array[UInt]],
-  source : Map[UInt, Array[UInt]],
+  target : Map[UInt32, Array[UInt32]],
+  source : Map[UInt32, Array[UInt32]],
 ) -> Unit {
   source.each((key, values) => {
     match target.get(key) {
@@ -39,13 +39,13 @@ fn analyze_call_graph_raise(
   let mut imported_function_count = 0U
   let mut local_function_count = 0U
   let mut code_bodies : Array[Bytes] = []
-  let export_names : Map[UInt, Array[String]] = Map([])
-  let function_names : Map[UInt, String] = Map([])
-  let roots : Array[UInt] = []
-  let root_seen : Map[UInt, Bool] = Map([])
-  let element_refs_by_table : Map[UInt, Array[UInt]] = Map([])
-  let used_table_indices : Array[UInt] = []
-  let used_table_seen : Map[UInt, Bool] = Map([])
+  let export_names : Map[UInt32, Array[String]] = Map([])
+  let function_names : Map[UInt32, String] = Map([])
+  let roots : Array[UInt32] = []
+  let root_seen : Map[UInt32, Bool] = Map([])
+  let element_refs_by_table : Map[UInt32, Array[UInt32]] = Map([])
+  let used_table_indices : Array[UInt32] = []
+  let used_table_seen : Map[UInt32, Bool] = Map([])
   let mut partial = false
   for section in sections {
     let payload = bytes[section.payload_start:section.section_end].to_owned()
@@ -133,12 +133,12 @@ fn analyze_call_graph_raise(
     )
   }
   let nodes : Array[CallGraphNode] = []
-  let index_to_pos : Map[UInt, Int] = Map([])
+  let index_to_pos : Map[UInt32, Int32] = Map([])
   let mut has_indirect_calls = false
   for i in 0..<code_bodies.length() {
     let function_index = imported_function_count + i.reinterpret_as_uint()
     let body = code_bodies[i]
-    let mut direct_callees : Array[UInt] = []
+    let mut direct_callees : Array[UInt32] = []
     let direct_result = try collect_direct_callees_from_body_raise(body) catch {
       e => Err(e)
     } noraise {
@@ -178,7 +178,7 @@ fn analyze_call_graph_raise(
     }
   }
   let total_function_count_u = imported_function_count + local_function_count
-  let total_function_count = UInt::reinterpret_as_int(total_function_count_u)
+  let total_function_count = UInt32::reinterpret_as_int(total_function_count_u)
   if total_function_count < 0 {
     raise WiteError::InvalidFormat(
       "function count overflow in analyze-call-graph",
@@ -242,11 +242,11 @@ fn analyze_call_graph_summary_raise(
   let mut imported_function_count = 0U
   let mut local_function_count = 0U
   let mut code_bodies : Array[Bytes] = []
-  let roots : Array[UInt] = []
-  let root_seen : Map[UInt, Bool] = Map([])
-  let element_refs_by_table : Map[UInt, Array[UInt]] = Map([])
-  let used_table_indices : Array[UInt] = []
-  let used_table_seen : Map[UInt, Bool] = Map([])
+  let roots : Array[UInt32] = []
+  let root_seen : Map[UInt32, Bool] = Map([])
+  let element_refs_by_table : Map[UInt32, Array[UInt32]] = Map([])
+  let used_table_indices : Array[UInt32] = []
+  let used_table_seen : Map[UInt32, Bool] = Map([])
   let mut partial = false
   for section in sections {
     let payload = bytes[section.payload_start:section.section_end].to_owned()
@@ -320,12 +320,12 @@ fn analyze_call_graph_summary_raise(
       code_bodies.length().to_string(),
     )
   }
-  let local_body_bytes : Array[UInt] = []
-  let direct_callees_by_local : Array[Array[UInt]] = []
+  let local_body_bytes : Array[UInt32] = []
+  let direct_callees_by_local : Array[Array[UInt32]] = []
   let mut has_indirect_calls = false
   for body in code_bodies {
     local_body_bytes.push(body.length().reinterpret_as_uint())
-    let mut direct_callees : Array[UInt] = []
+    let mut direct_callees : Array[UInt32] = []
     let direct_result = try collect_direct_callees_from_body_raise(body) catch {
       e => Err(e)
     } noraise {
@@ -354,7 +354,7 @@ fn analyze_call_graph_summary_raise(
     }
   }
   let total_function_count_u = imported_function_count + local_function_count
-  let total_function_count = UInt::reinterpret_as_int(total_function_count_u)
+  let total_function_count = UInt32::reinterpret_as_int(total_function_count_u)
   if total_function_count < 0 {
     raise WiteError::InvalidFormat(
       "function count overflow in analyze-call-graph-summary",
@@ -373,7 +373,7 @@ fn analyze_call_graph_summary_raise(
       continue
     }
     let local_index = index - imported_function_count
-    let pos = UInt::reinterpret_as_int(local_index)
+    let pos = UInt32::reinterpret_as_int(local_index)
     if pos < 0 || pos >= direct_callees_by_local.length() {
       continue
     }
@@ -409,6 +409,7 @@ fn analyze_call_graph_summary_raise(
 }
 
 ///|
+#warnings("-result_error_return")
 pub fn analyze_call_graph(bytes : Bytes) -> Result[CallGraphReport, WiteError] {
   try analyze_call_graph_raise(bytes, None) catch {
     e => Err(e)
@@ -418,6 +419,7 @@ pub fn analyze_call_graph(bytes : Bytes) -> Result[CallGraphReport, WiteError] {
 }
 
 ///|
+#warnings("-result_error_return")
 pub fn analyze_call_graph_summary(
   bytes : Bytes,
 ) -> Result[CallGraphSummary, WiteError] {
@@ -429,7 +431,7 @@ pub fn analyze_call_graph_summary(
 }
 
 ///|
-fn compare_host_code_hint(a : HostCodeHint, b : HostCodeHint) -> Int {
+fn compare_host_code_hint(a : HostCodeHint, b : HostCodeHint) -> Int32 {
   if a.function_index < b.function_index {
     -1
   } else if a.function_index > b.function_index {
@@ -440,7 +442,7 @@ fn compare_host_code_hint(a : HostCodeHint, b : HostCodeHint) -> Int {
 }
 
 ///|
-fn size_gain_bytes(before_size : UInt, after_size : UInt) -> UInt {
+fn size_gain_bytes(before_size : UInt32, after_size : UInt32) -> UInt32 {
   if before_size > after_size {
     before_size - after_size
   } else {
@@ -449,7 +451,7 @@ fn size_gain_bytes(before_size : UInt, after_size : UInt) -> UInt {
 }
 
 ///|
-fn size_regression_bytes(before_size : UInt, after_size : UInt) -> UInt {
+fn size_regression_bytes(before_size : UInt32, after_size : UInt32) -> UInt32 {
   if after_size > before_size {
     after_size - before_size
   } else {
@@ -458,7 +460,7 @@ fn size_regression_bytes(before_size : UInt, after_size : UInt) -> UInt {
 }
 
 ///|
-fn count_const_forwarding_arg_instrs(arg_instrs : Array[Bytes]) -> UInt {
+fn count_const_forwarding_arg_instrs(arg_instrs : Array[Bytes]) -> UInt32 {
   let mut count = 0U
   for instr in arg_instrs {
     if instr.length() > 0 && instr[0] != 0x20U.to_byte() {
@@ -469,6 +471,7 @@ fn count_const_forwarding_arg_instrs(arg_instrs : Array[Bytes]) -> UInt {
 }
 
 ///|
+#warnings("-result_error_return")
 pub fn analyze_host_generated_code(
   bytes : Bytes,
 ) -> Result[HostGeneratedCodeReport, WiteError] {
@@ -478,8 +481,8 @@ pub fn analyze_host_generated_code(
     let mut import_payload : Bytes? = None
     let mut function_payload : Bytes? = None
     let mut code_payload : Bytes? = None
-    let export_names : Map[UInt, Array[String]] = Map([])
-    let function_names : Map[UInt, String] = Map([])
+    let export_names : Map[UInt32, Array[String]] = Map([])
+    let function_names : Map[UInt32, String] = Map([])
     for section in sections {
       let payload = bytes[section.payload_start:section.section_end].to_owned()
       match section.section_id {
@@ -555,7 +558,7 @@ pub fn analyze_host_generated_code(
         let gc_type_canonical_map = collect_gc_type_canonical_map_from_entries_raise(
           parsed_type_entries,
         )
-        let function_type_entry_by_type_index : Map[UInt, FunctionTypeEntry] = Map([],
+        let function_type_entry_by_type_index : Map[UInt32, FunctionTypeEntry] = Map([],
         )
         for i in 0..<parsed_type_entries.length() {
           if parsed_type_entries[i].form == 0x60U {
@@ -568,7 +571,7 @@ pub fn analyze_host_generated_code(
             )
           }
         }
-        let function_param_count_by_index : Array[UInt] = []
+        let function_param_count_by_index : Array[UInt32] = []
         for type_index in function_type_by_index {
           if type_index >= type_count_u {
             raise WiteError::InvalidFormat(
@@ -576,7 +579,7 @@ pub fn analyze_host_generated_code(
               type_index.to_string(),
             )
           }
-          let type_pos = UInt::reinterpret_as_int(type_index)
+          let type_pos = UInt32::reinterpret_as_int(type_index)
           if type_pos < 0 || type_pos >= parsed_type_entries.length() {
             raise WiteError::InvalidFormat(
               "type index position out of range in analyze-host: " +
@@ -643,7 +646,7 @@ pub fn analyze_host_generated_code(
           gc_type_canonical_map,
         )
         let call_graph = analyze_call_graph_raise(bytes, None)
-        let root_function_indices : Map[UInt, Bool] = Map([])
+        let root_function_indices : Map[UInt32, Bool] = Map([])
         for index in call_graph.roots {
           root_function_indices.set(index, true)
         }
