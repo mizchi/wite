@@ -3,7 +3,7 @@ async fn main {
   let args = @env.args()[1:].to_owned()
   if args.length() < 2 {
     print_usage()
-    @sys.exit(1)
+    @env.exit(1)
   }
   match args[1] {
     "-h" | "--help" | "help" => print_usage()
@@ -23,7 +23,7 @@ async fn main {
     "doc" => run_doc_command(args)
     _ => {
       print_usage()
-      @sys.exit(1)
+      @env.exit(1)
     }
   }
 }

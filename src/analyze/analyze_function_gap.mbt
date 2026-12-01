@@ -2,15 +2,15 @@
 priv struct FunctionMatchPair {
   match_kind : String
   match_key : String
-  left_index : UInt
-  right_index : UInt
+  left_index : UInt32
+  right_index : UInt32
 }
 
 ///|
 fn map_push_uint_array(
-  grouped : Map[String, Array[UInt]],
+  grouped : Map[String, Array[UInt32]],
   key : String,
-  value : UInt,
+  value : UInt32,
 ) -> Unit {
   match grouped.get(key) {
     Some(prev) => {
@@ -25,8 +25,8 @@ fn map_push_uint_array(
 ///|
 fn build_export_match_map(
   functions : Array[FunctionSize],
-) -> Map[String, Array[UInt]] {
-  let grouped : Map[String, Array[UInt]] = Map([])
+) -> Map[String, Array[UInt32]] {
+  let grouped : Map[String, Array[UInt32]] = Map([])
   for function in functions {
     for export_name in function.export_names {
       map_push_uint_array(
@@ -42,8 +42,8 @@ fn build_export_match_map(
 ///|
 fn build_name_match_map(
   functions : Array[FunctionSize],
-) -> Map[String, Array[UInt]] {
-  let grouped : Map[String, Array[UInt]] = Map([])
+) -> Map[String, Array[UInt32]] {
+  let grouped : Map[String, Array[UInt32]] = Map([])
   for function in functions {
     match function.name {
       Some(name) =>
@@ -60,7 +60,7 @@ fn build_name_match_map(
 fn compare_function_match_pair(
   a : FunctionMatchPair,
   b : FunctionMatchPair,
-) -> Int {
+) -> Int32 {
   if a.match_kind != b.match_kind {
     a.match_kind.compare(b.match_kind)
   } else {
@@ -70,11 +70,11 @@ fn compare_function_match_pair(
 
 ///|
 fn collect_unique_function_pairs(
-  left_grouped : Map[String, Array[UInt]],
-  right_grouped : Map[String, Array[UInt]],
+  left_grouped : Map[String, Array[UInt32]],
+  right_grouped : Map[String, Array[UInt32]],
   match_kind : String,
-  used_left : Map[UInt, Bool],
-  used_right : Map[UInt, Bool],
+  used_left : Map[UInt32, Bool],
+  used_right : Map[UInt32, Bool],
 ) -> Array[FunctionMatchPair] {
   let keys : Array[String] = []
   left_grouped.each((key, _) => keys.push(key))
@@ -102,7 +102,7 @@ fn collect_unique_function_pairs(
     }
     used_left.set(left_index, true)
     used_right.set(right_index, true)
-    out.push({ match_kind, match_key: key, left_index, right_index })
+    out.push({ match_kind, match_key: key, left_index, right_index, })
   }
   out.sort_by(compare_function_match_pair)
   out
@@ -111,7 +111,7 @@ fn collect_unique_function_pairs(
 ///|
 fn collect_unmatched_functions(
   functions : Array[FunctionSize],
-  used : Map[UInt, Bool],
+  used : Map[UInt32, Bool],
 ) -> Array[FunctionSize] {
   let out : Array[FunctionSize] = []
   for function in functions {
@@ -124,7 +124,7 @@ fn collect_unmatched_functions(
 }
 
 ///|
-fn signed_delta_from_uint(left : UInt, right : UInt) -> Int {
+fn signed_delta_from_uint(left : UInt32, right : UInt32) -> Int32 {
   if left >= right {
     (left - right).reinterpret_as_int()
   } else {
@@ -133,7 +133,7 @@ fn signed_delta_from_uint(left : UInt, right : UInt) -> Int {
 }
 
 ///|
-fn abs_signed_delta_from_uint(left : UInt, right : UInt) -> UInt {
+fn abs_signed_delta_from_uint(left : UInt32, right : UInt32) -> UInt32 {
   if left >= right {
     left - right
   } else {
@@ -142,7 +142,7 @@ fn abs_signed_delta_from_uint(left : UInt, right : UInt) -> UInt {
 }
 
 ///|
-fn sum_function_body_bytes(functions : Array[FunctionSize]) -> UInt {
+fn sum_function_body_bytes(functions : Array[FunctionSize]) -> UInt32 {
   let mut total = 0U
   for function in functions {
     total += function.body_bytes
@@ -193,7 +193,7 @@ fn make_function_gap_entry(
 fn compare_function_gap_entry(
   a : FunctionGapEntry,
   b : FunctionGapEntry,
-) -> Int {
+) -> Int32 {
   if a.abs_gap_bytes > b.abs_gap_bytes {
     -1
   } else if a.abs_gap_bytes < b.abs_gap_bytes {
@@ -214,10 +214,11 @@ fn compare_function_gap_entry(
 }
 
 ///|
+#warnings("-result_error_return")
 pub fn analyze_function_size_gap(
   left_bytes : Bytes,
   right_bytes : Bytes,
-  top_limit? : UInt = 20U,
+  top_limit~ : UInt32 = 20U,
 ) -> Result[FunctionGapReport, WiteError] {
   try {
     let left_functions = match analyze_function_sizes(left_bytes) {
@@ -230,8 +231,8 @@ pub fn analyze_function_size_gap(
     }
     let left_by_index = map_function_sizes_by_index(left_functions)
     let right_by_index = map_function_sizes_by_index(right_functions)
-    let used_left : Map[UInt, Bool] = Map([])
-    let used_right : Map[UInt, Bool] = Map([])
+    let used_left : Map[UInt32, Bool] = Map([])
+    let used_right : Map[UInt32, Bool] = Map([])
     let entries : Array[FunctionGapEntry] = []
     let left_export_grouped = build_export_match_map(left_functions)
     let right_export_grouped = build_export_match_map(right_functions)

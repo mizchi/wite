@@ -1,5 +1,5 @@
 ///|
-pub fn run_dce_report(path : String, limit : UInt) -> Unit {
+pub fn run_dce_report(path : String, limit : UInt32) -> Unit {
   let bytes = read_bytes_or_exit(path)
   match @wite_analyze.analyze_dce_report(bytes) {
     Ok(report) => {
@@ -20,7 +20,7 @@ pub fn run_dce_report(path : String, limit : UInt) -> Unit {
     }
     Err(e) => {
       println("dce-report failed: " + @wite_core.error_to_string(e))
-      @sys.exit(1)
+      @env.exit(1)
     }
   }
 }
@@ -28,7 +28,7 @@ pub fn run_dce_report(path : String, limit : UInt) -> Unit {
 ///|
 pub fn run_runtime_profile(
   path : String,
-  iterations : UInt,
+  iterations : UInt32,
   scenarios : Array[@wite_core.RuntimeProfileScenario],
 ) -> Unit {
   let bytes = read_bytes_or_exit(path)
@@ -86,7 +86,7 @@ pub fn run_runtime_profile(
     }
     Err(msg) => {
       println("runtime profile failed: " + msg)
-      @sys.exit(1)
+      @env.exit(1)
     }
   }
 }
@@ -94,7 +94,7 @@ pub fn run_runtime_profile(
 ///|
 fn print_hotness_size_entries(
   entries : Array[@wite_core.HotnessSizeEntry],
-  limit : UInt,
+  limit : UInt32,
 ) -> Unit {
   if entries.length() == 0 {
     println("  entries: (none)")
@@ -178,8 +178,8 @@ fn print_hotness_unresolved_reason_counts(
 ///|
 pub fn run_hot_size(
   path : String,
-  iterations : UInt,
-  limit : UInt,
+  iterations : UInt32,
+  limit : UInt32,
   scenarios : Array[@wite_core.RuntimeProfileScenario],
 ) -> Unit {
   let bytes = read_bytes_or_exit(path)
@@ -206,7 +206,7 @@ pub fn run_hot_size(
     }
     Err(msg) => {
       println("hot-size failed: " + msg)
-      @sys.exit(1)
+      @env.exit(1)
     }
   }
 }
@@ -214,7 +214,7 @@ pub fn run_hot_size(
 ///|
 fn print_function_sizes(
   functions : Array[@wite_core.FunctionSize],
-  limit : UInt,
+  limit : UInt32,
 ) -> Unit {
   let mut printed = 0U
   for fn_size in functions {
@@ -243,7 +243,7 @@ fn print_function_sizes(
 }
 
 ///|
-fn format_opt_uint(value : UInt?) -> String {
+fn format_opt_uint(value : UInt32?) -> String {
   match value {
     Some(v) => v.to_string()
     None => "-"
@@ -333,7 +333,7 @@ fn print_function_gap_entries(
 ///|
 fn print_code_block_sizes(
   blocks : Array[@wite_core.CodeBlockSize],
-  limit : UInt,
+  limit : UInt32,
 ) -> Unit {
   let mut printed = 0U
   for block in blocks {
@@ -374,7 +374,7 @@ fn print_code_block_sizes(
 }
 
 ///|
-pub fn run_block_sizes(path : String, limit : UInt) -> Unit {
+pub fn run_block_sizes(path : String, limit : UInt32) -> Unit {
   let bytes = read_bytes_or_exit(path)
   match @wite_analyze.analyze_code_block_sizes(bytes) {
     Ok(report) => {
@@ -392,13 +392,13 @@ pub fn run_block_sizes(path : String, limit : UInt) -> Unit {
     }
     Err(e) => {
       println("block-sizes failed: " + @wite_core.error_to_string(e))
-      @sys.exit(1)
+      @env.exit(1)
     }
   }
 }
 
 ///|
-pub fn run_top_functions(path : String, limit : UInt) -> Unit {
+pub fn run_top_functions(path : String, limit : UInt32) -> Unit {
   let bytes = read_bytes_or_exit(path)
   match @wite_analyze.analyze_function_sizes(bytes) {
     Ok(functions) => {
@@ -408,7 +408,7 @@ pub fn run_top_functions(path : String, limit : UInt) -> Unit {
     }
     Err(e) => {
       println("top-functions failed: " + @wite_core.error_to_string(e))
-      @sys.exit(1)
+      @env.exit(1)
     }
   }
 }
@@ -417,7 +417,7 @@ pub fn run_top_functions(path : String, limit : UInt) -> Unit {
 pub fn run_function_gap(
   left_path : String,
   right_path : String,
-  limit : UInt,
+  limit : UInt32,
 ) -> Unit {
   let left_bytes = read_bytes_or_exit(left_path)
   let right_bytes = read_bytes_or_exit(right_path)
@@ -453,13 +453,13 @@ pub fn run_function_gap(
     }
     Err(e) => {
       println("function-gap failed: " + @wite_core.error_to_string(e))
-      @sys.exit(1)
+      @env.exit(1)
     }
   }
 }
 
 ///|
-fn format_signed_int(value : Int) -> String {
+fn format_signed_int(value : Int32) -> String {
   if value > 0 {
     "+" + value.to_string()
   } else {
@@ -468,7 +468,7 @@ fn format_signed_int(value : Int) -> String {
 }
 
 ///|
-fn abs_int_to_uint(value : Int) -> UInt {
+fn abs_int_to_uint(value : Int32) -> UInt32 {
   if value < 0 {
     (-value).reinterpret_as_uint()
   } else {
@@ -477,7 +477,7 @@ fn abs_int_to_uint(value : Int) -> UInt {
 }
 
 ///|
-fn diff_uint(left : UInt, right : UInt) -> Int {
+fn diff_uint(left : UInt32, right : UInt32) -> Int32 {
   if left >= right {
     (left - right).reinterpret_as_int()
   } else {
@@ -488,14 +488,14 @@ fn diff_uint(left : UInt, right : UInt) -> Int {
 ///|
 priv struct SectionGapEntry {
   key : String
-  left_bytes : UInt
-  right_bytes : UInt
-  delta_bytes : Int
-  abs_gap_bytes : UInt
+  left_bytes : UInt32
+  right_bytes : UInt32
+  delta_bytes : Int32
+  abs_gap_bytes : UInt32
 }
 
 ///|
-fn compare_section_gap_entry(a : SectionGapEntry, b : SectionGapEntry) -> Int {
+fn compare_section_gap_entry(a : SectionGapEntry, b : SectionGapEntry) -> Int32 {
   if a.abs_gap_bytes > b.abs_gap_bytes {
     -1
   } else if a.abs_gap_bytes < b.abs_gap_bytes {
@@ -510,11 +510,11 @@ fn collect_section_gap_entries(
   left_sections : Array[@wite_core.SectionSize],
   right_sections : Array[@wite_core.SectionSize],
 ) -> Array[SectionGapEntry] {
-  let left_map : Map[String, UInt] = Map([])
+  let left_map : Map[String, UInt32] = Map([])
   for section in left_sections {
     left_map.set(section.key, section.total_bytes)
   }
-  let right_map : Map[String, UInt] = Map([])
+  let right_map : Map[String, UInt32] = Map([])
   for section in right_sections {
     right_map.set(section.key, section.total_bytes)
   }
@@ -546,7 +546,7 @@ fn collect_section_gap_entries(
 pub fn run_section_gap(
   left_path : String,
   right_path : String,
-  limit : UInt,
+  limit : UInt32,
 ) -> Unit {
   let left_bytes = read_bytes_or_exit(left_path)
   let right_bytes = read_bytes_or_exit(right_path)
@@ -554,7 +554,7 @@ pub fn run_section_gap(
     Ok(v) => v
     Err(e) => {
       println("section diff failed (left): " + @wite_core.error_to_string(e))
-      @sys.exit(1)
+      @env.exit(1)
       []
     }
   }
@@ -562,7 +562,7 @@ pub fn run_section_gap(
     Ok(v) => v
     Err(e) => {
       println("section diff failed (right): " + @wite_core.error_to_string(e))
-      @sys.exit(1)
+      @env.exit(1)
       []
     }
   }
@@ -607,18 +607,18 @@ pub fn run_section_gap(
 ///|
 priv struct BlockGapEntry {
   key : String
-  function_index : UInt
+  function_index : UInt32
   function_name : String?
   kind : String
-  depth : UInt
-  left_bytes : UInt
-  right_bytes : UInt
-  delta_bytes : Int
-  abs_gap_bytes : UInt
+  depth : UInt32
+  left_bytes : UInt32
+  right_bytes : UInt32
+  delta_bytes : Int32
+  abs_gap_bytes : UInt32
 }
 
 ///|
-fn compare_block_gap_entry(a : BlockGapEntry, b : BlockGapEntry) -> Int {
+fn compare_block_gap_entry(a : BlockGapEntry, b : BlockGapEntry) -> Int32 {
   if a.abs_gap_bytes > b.abs_gap_bytes {
     -1
   } else if a.abs_gap_bytes < b.abs_gap_bytes {
@@ -700,7 +700,7 @@ fn collect_block_gap_entries(
 pub fn run_block_gap(
   left_path : String,
   right_path : String,
-  limit : UInt,
+  limit : UInt32,
 ) -> Unit {
   let left_bytes = read_bytes_or_exit(left_path)
   let right_bytes = read_bytes_or_exit(right_path)
@@ -708,7 +708,7 @@ pub fn run_block_gap(
     Ok(v) => v
     Err(e) => {
       println("block diff failed (left): " + @wite_core.error_to_string(e))
-      @sys.exit(1)
+      @env.exit(1)
       panic()
     }
   }
@@ -716,7 +716,7 @@ pub fn run_block_gap(
     Ok(v) => v
     Err(e) => {
       println("block diff failed (right): " + @wite_core.error_to_string(e))
-      @sys.exit(1)
+      @env.exit(1)
       panic()
     }
   }
@@ -780,7 +780,7 @@ pub fn run_block_gap(
 ///|
 fn print_call_graph_nodes(
   nodes : Array[@wite_core.CallGraphNode],
-  limit : UInt,
+  limit : UInt32,
 ) -> Unit {
   let mut printed = 0U
   for node in nodes {
@@ -818,7 +818,7 @@ fn print_call_graph_nodes(
 }
 
 ///|
-pub fn run_callgraph(path : String, limit : UInt) -> Unit {
+pub fn run_callgraph(path : String, limit : UInt32) -> Unit {
   let bytes = read_bytes_or_exit(path)
   match @wite_analyze.analyze_call_graph(bytes) {
     Ok(report) => {
@@ -841,7 +841,7 @@ pub fn run_callgraph(path : String, limit : UInt) -> Unit {
     }
     Err(e) => {
       println("callgraph failed: " + @wite_core.error_to_string(e))
-      @sys.exit(1)
+      @env.exit(1)
     }
   }
 }
@@ -891,7 +891,7 @@ fn run_keep_reasons_with_options(
     }
     Err(e) => {
       println("keep-reasons failed: " + @wite_core.error_to_string(e))
-      @sys.exit(1)
+      @env.exit(1)
     }
   }
 }
@@ -900,7 +900,7 @@ fn run_keep_reasons_with_options(
 fn run_keep_reasons(args : Array[String]) -> Unit {
   if args.length() < 3 {
     print_analyze_usage()
-    @sys.exit(1)
+    @env.exit(1)
   }
   let path = args[2]
   let mut closed_world = false
@@ -922,7 +922,7 @@ fn run_keep_reasons(args : Array[String]) -> Unit {
 ///|
 fn print_retain_path_entries(
   entries : Array[@wite_core.RetainPathEntry],
-  limit : UInt,
+  limit : UInt32,
 ) -> Unit {
   if entries.length() == 0 {
     println("  entries: (none)")
@@ -970,7 +970,7 @@ fn print_retain_path_entries(
 ///|
 fn run_retain_path_with_options(
   path : String,
-  limit : UInt,
+  limit : UInt32,
   closed_world : Bool,
   safe_mode : Bool,
   closed_world_root_exports : Array[String],
@@ -994,7 +994,7 @@ fn run_retain_path_with_options(
     }
     Err(e) => {
       println("retain-path failed: " + @wite_core.error_to_string(e))
-      @sys.exit(1)
+      @env.exit(1)
     }
   }
 }
@@ -1003,7 +1003,7 @@ fn run_retain_path_with_options(
 fn run_retain_path(args : Array[String]) -> Unit {
   if args.length() < 3 {
     print_analyze_usage()
-    @sys.exit(1)
+    @env.exit(1)
   }
   let path = args[2]
   let mut limit = 20U
@@ -1019,7 +1019,7 @@ fn run_retain_path(args : Array[String]) -> Unit {
       ()
     } else if arg.has_prefix("--") {
       println("unknown retain-path option: " + arg)
-      @sys.exit(1)
+      @env.exit(1)
     } else {
       limit = parse_uint_or_exit(arg, "limit")
     }
@@ -1036,12 +1036,12 @@ pub fn run_component_profile(path : String) -> Unit {
 }
 
 ///|
-pub fn run_component_top_functions(path : String, limit : UInt) -> Unit {
+pub fn run_component_top_functions(path : String, limit : UInt32) -> Unit {
   run_component_top_functions_command(path, limit)
 }
 
 ///|
-pub fn run_component_callgraph(path : String, limit : UInt) -> Unit {
+pub fn run_component_callgraph(path : String, limit : UInt32) -> Unit {
   run_component_callgraph_command(path, limit)
 }
 
@@ -1049,7 +1049,7 @@ pub fn run_component_callgraph(path : String, limit : UInt) -> Unit {
 fn run_component_dce_kpi(args : Array[String]) -> Unit {
   if args.length() < 3 {
     print_analyze_usage()
-    @sys.exit(1)
+    @env.exit(1)
   }
   let component_path = args[2]
   let excludes = parse_excluded_roots(args, 3)
@@ -1136,7 +1136,7 @@ fn parse_interface_command_options(
   if strict && wit_path is None {
     return Err("--strict requires [wit-dir]")
   }
-  Ok({ component_path, wit_path, world, strict })
+  Ok({ component_path, wit_path, world, strict, })
 }
 
 ///|
@@ -1146,7 +1146,7 @@ fn run_interface(args : Array[String]) -> Unit {
     Err(msg) => {
       println(msg)
       print_analyze_usage()
-      @sys.exit(1)
+      @env.exit(1)
       return
     }
   }
@@ -1162,7 +1162,7 @@ fn run_interface(args : Array[String]) -> Unit {
 fn run_root_policy(args : Array[String]) -> Unit {
   if args.length() < 3 {
     print_analyze_usage()
-    @sys.exit(1)
+    @env.exit(1)
   }
   let component_path = args[2]
   let excludes = parse_excluded_roots(args, 3)

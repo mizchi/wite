@@ -80,7 +80,7 @@ fn run_treeshake(args : Array[String]) -> Unit {
     println(
       "  --verbose              Show no-change reasons and protected exports",
     )
-    @sys.exit(1)
+    @env.exit(1)
   }
   let input_path = args[2]
   let mut output_path : String? = None
@@ -95,7 +95,7 @@ fn run_treeshake(args : Array[String]) -> Unit {
     if arg == "-o" {
       if i + 1 >= args.length() {
         println("missing output path after -o")
-        @sys.exit(1)
+        @env.exit(1)
       }
       output_path = Some(args[i + 1])
       i += 2
@@ -132,12 +132,12 @@ fn run_treeshake(args : Array[String]) -> Unit {
       continue
     }
     println("unknown treeshake option: " + arg)
-    @sys.exit(1)
+    @env.exit(1)
   }
   if kept_exports.length() == 0 {
     println("error: --exports is required")
     println("  example: wite treeshake app.wasm --exports=main,malloc,free")
-    @sys.exit(1)
+    @env.exit(1)
   }
   let out = match output_path {
     Some(p) => p
@@ -175,7 +175,7 @@ fn run_treeshake(args : Array[String]) -> Unit {
     Some(c) => c
     None => {
       println("invalid optimization level: " + opt_level)
-      @sys.exit(1)
+      @env.exit(1)
       @wite_core.OptimizeConfig::o1()
     }
   }
@@ -232,7 +232,7 @@ fn run_treeshake(args : Array[String]) -> Unit {
     }
     Err(msg) => {
       println("treeshake failed: " + msg)
-      @sys.exit(1)
+      @env.exit(1)
     }
   }
 }

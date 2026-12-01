@@ -4,10 +4,11 @@ fn[T : Debug] write_debug_value(value : T, logger : &Logger) -> Unit {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ServerExecutor {
   Wagi
   Workerd
-} derive(Debug, Eq)
+}
 
 ///|
 pub impl Show for ServerExecutor with fn output(self, logger) {
@@ -18,10 +19,11 @@ pub impl Show for ServerExecutor with fn output(self, logger) {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct KvNamespaceBinding {
   binding : String
   id : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub impl Show for KvNamespaceBinding with fn output(self, logger) {
@@ -33,10 +35,11 @@ pub impl Show for KvNamespaceBinding with fn output(self, logger) {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct R2BucketBinding {
   binding : String
   bucket_name : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub impl Show for R2BucketBinding with fn output(self, logger) {
@@ -48,11 +51,12 @@ pub impl Show for R2BucketBinding with fn output(self, logger) {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct D1DatabaseBinding {
   binding : String
   database_name : String
   database_id : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub impl Show for D1DatabaseBinding with fn output(self, logger) {
@@ -66,11 +70,12 @@ pub impl Show for D1DatabaseBinding with fn output(self, logger) {
 }
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct ServerBindings {
   kv_namespaces : Array[KvNamespaceBinding]
   r2_buckets : Array[R2BucketBinding]
   d1_databases : Array[D1DatabaseBinding]
-} derive(Debug, Eq)
+}
 
 ///|
 pub impl Show for ServerBindings with fn output(self, logger) {
@@ -85,15 +90,16 @@ pub impl Show for ServerBindings with fn output(self, logger) {
 
 ///|
 pub fn empty_server_bindings() -> ServerBindings {
-  { kv_namespaces: [], r2_buckets: [], d1_databases: [] }
+  { kv_namespaces: [], r2_buckets: [], d1_databases: [], }
 }
 
 ///|
+#derive(Debug)
 pub struct ServerConfig {
   executor : ServerExecutor
   route : String
   bindings : ServerBindings
-} derive(Debug)
+}
 
 ///|
 pub impl Show for ServerConfig with fn output(self, logger) {
@@ -132,7 +138,7 @@ pub fn parse_server_bindings(
                 Some(String(s)) => s
                 _ => return Err("kv_namespaces[].id must be string")
               }
-              kv_namespaces.push({ binding, id })
+              kv_namespaces.push({ binding, id, })
             }
             _ => return Err("kv_namespaces[] must be string or object")
           }
@@ -155,7 +161,7 @@ pub fn parse_server_bindings(
                 Some(String(s)) => s
                 _ => return Err("r2_buckets[].bucket_name must be string")
               }
-              r2_buckets.push({ binding, bucket_name })
+              r2_buckets.push({ binding, bucket_name, })
             }
             _ => return Err("r2_buckets[] must be string or object")
           }
@@ -183,13 +189,13 @@ pub fn parse_server_bindings(
                 Some(String(s)) => s
                 _ => return Err("d1_databases[].database_id must be string")
               }
-              d1_databases.push({ binding, database_name, database_id })
+              d1_databases.push({ binding, database_name, database_id, })
             }
             _ => return Err("d1_databases[] must be string or object")
           }
         }
       }
-      Ok({ kv_namespaces, r2_buckets, d1_databases })
+      Ok({ kv_namespaces, r2_buckets, d1_databases, })
     }
     _ => Err("bindings must be object")
   }
@@ -223,13 +229,14 @@ pub fn parse_server_config(json_value : Json) -> Result[ServerConfig, String] {
           Err(msg) => return Err(msg)
         }
       }
-      Ok({ executor, route, bindings })
+      Ok({ executor, route, bindings, })
     }
     _ => Err("server must be object")
   }
 }
 
 ///|
+#derive(Debug)
 pub enum BinaryKind {
   Auto
   Core
@@ -260,7 +267,7 @@ pub enum ConfigInput {
   None
   Single(String)
   Named(Map[String, String])
-} derive(Debug)
+}
 
 ///|
 pub impl Show for ConfigInput with fn output(self, logger) {
@@ -309,7 +316,7 @@ pub struct ChunkConfig {
 
 ///|
 pub fn empty_chunk_config() -> ChunkConfig {
-  { build: None, output: "", wit: None, world: None }
+  { build: None, output: "", wit: None, world: None, }
 }
 
 ///|
@@ -343,9 +350,9 @@ pub fn parse_chunk_config(
         Some(_) => return Err(label + ".world must be string")
         None => ()
       }
-      Ok({ build, output, wit, world })
+      Ok({ build, output, wit, world, })
     }
-    String(path) => Ok({ build: None, output: path, wit: None, world: None })
+    String(path) => Ok({ build: None, output: path, wit: None, world: None, })
     _ => Err(label + " must be object or string")
   }
 }
@@ -416,7 +423,7 @@ pub struct EnvironmentConfig {
 pub fn empty_environment_config() -> EnvironmentConfig {
   {
     input: ConfigInput::None,
-    output: { dir: "dist" },
+    output: { dir: "dist", },
     optimize: None,
     kind: BinaryKind::Auto,
     server: None,
@@ -468,7 +475,7 @@ pub fn empty_wite_config_file() -> WiteConfigFile {
     analyze_kind: BinaryKind::Auto,
     profile_kind: BinaryKind::Auto,
     input: ConfigInput::None,
-    output: { dir: "dist" },
+    output: { dir: "dist", },
     server: None,
     environments: {},
     chunks: {},
@@ -503,12 +510,12 @@ pub fn parse_config_input(json_value : Json) -> Result[ConfigInput, String] {
 ///|
 pub fn parse_config_output(json_value : Json) -> Result[ConfigOutput, String] {
   match json_value {
-    String(s) => Ok({ dir: s })
+    String(s) => Ok({ dir: s, })
     Object(obj) =>
       match obj.get("dir") {
-        Some(String(d)) => Ok({ dir: d })
+        Some(String(d)) => Ok({ dir: d, })
         Some(_) => Err("config output.dir must be string")
-        None => Ok({ dir: "dist" })
+        None => Ok({ dir: "dist", })
       }
     _ => Err("config output must be string or object")
   }
@@ -609,7 +616,7 @@ pub fn parse_environment_config(
   match json_value {
     Object(obj) => {
       let mut input = ConfigInput::None
-      let mut output : ConfigOutput = { dir: "dist" }
+      let mut output : ConfigOutput = { dir: "dist", }
       let mut optimize : String? = None
       let mut kind = BinaryKind::Auto
       let mut server : ServerConfig? = None
@@ -761,7 +768,7 @@ pub fn parse_wite_config_json(
           Err(msg) => return Err(msg)
         }
       }
-      let mut output : ConfigOutput = { dir: "dist" }
+      let mut output : ConfigOutput = { dir: "dist", }
       if object.get("output") is Some(value) {
         match parse_config_output(value) {
           Ok(parsed) => output = parsed

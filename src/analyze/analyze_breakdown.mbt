@@ -1,5 +1,5 @@
 ///|
-fn code_block_kind_from_opcode(opcode : UInt) -> String? {
+fn code_block_kind_from_opcode(opcode : UInt32) -> String? {
   match opcode {
     0x02U => Some("block")
     0x03U => Some("loop")
@@ -10,7 +10,7 @@ fn code_block_kind_from_opcode(opcode : UInt) -> String? {
 
 ///|
 fn collect_function_code_blocks(
-  function_index : UInt,
+  function_index : UInt32,
   function_name : String?,
   export_names : Array[String],
   instr_bytes : Bytes,
@@ -87,6 +87,7 @@ fn collect_function_code_blocks(
 }
 
 ///|
+#warnings("-result_error_return")
 pub fn analyze_code_block_sizes(
   bytes : Bytes,
 ) -> Result[CodeBlockSizeReport, WiteError] {
@@ -95,8 +96,8 @@ pub fn analyze_code_block_sizes(
     let mut imported_function_count = 0U
     let mut local_function_count = 0U
     let mut code_bodies : Array[Bytes] = []
-    let export_names : Map[UInt, Array[String]] = Map([])
-    let function_names : Map[UInt, String] = Map([])
+    let export_names : Map[UInt32, Array[String]] = Map([])
+    let function_names : Map[UInt32, String] = Map([])
     for section in sections {
       let payload = bytes[section.payload_start:section.section_end].to_owned()
       match section.section_id {
@@ -257,7 +258,7 @@ fn summarize_custom_sections_raise(
 }
 
 ///|
-fn to_hex_digit(v : Int) -> Char {
+fn to_hex_digit(v : Int32) -> Char {
   match v {
     0 => '0'
     1 => '1'
@@ -280,7 +281,7 @@ fn to_hex_digit(v : Int) -> Char {
 }
 
 ///|
-fn format_opcode_hex(opcode : UInt) -> String {
+fn format_opcode_hex(opcode : UInt32) -> String {
   let value = (opcode & 0xffU).reinterpret_as_int()
   let hi = value / 16
   let lo = value % 16
@@ -291,7 +292,7 @@ fn format_opcode_hex(opcode : UInt) -> String {
 fn parse_prefixed_opcode_subopcode(
   instr_bytes : Bytes,
   span : InstrSpan,
-) -> UInt? {
+) -> UInt32? {
   if span.opcode != 0xfcU && span.opcode != 0xfdU {
     return None
   }
@@ -312,7 +313,7 @@ fn parse_prefixed_opcode_subopcode(
 }
 
 ///|
-fn opcode_stat_key(opcode : UInt, subopcode : UInt?) -> String {
+fn opcode_stat_key(opcode : UInt32, subopcode : UInt32?) -> String {
   let base = format_opcode_hex(opcode)
   if opcode == 0xfcU || opcode == 0xfdU {
     match subopcode {
@@ -326,8 +327,8 @@ fn opcode_stat_key(opcode : UInt, subopcode : UInt?) -> String {
 
 ///|
 fn opcode_mnemonic_or_key(
-  opcode : UInt,
-  subopcode : UInt?,
+  opcode : UInt32,
+  subopcode : UInt32?,
   key : String,
 ) -> String {
   match opcode {
@@ -419,14 +420,14 @@ fn opcode_mnemonic_or_key(
 
 ///|
 priv struct OpcodeCounter {
-  opcode : UInt
-  subopcode : UInt?
-  count : UInt
-  total_bytes : UInt
+  opcode : UInt32
+  subopcode : UInt32?
+  count : UInt32
+  total_bytes : UInt32
 }
 
 ///|
-fn compare_function_size(a : FunctionSize, b : FunctionSize) -> Int {
+fn compare_function_size(a : FunctionSize, b : FunctionSize) -> Int32 {
   if a.body_bytes > b.body_bytes {
     -1
   } else if a.body_bytes < b.body_bytes {
@@ -441,7 +442,7 @@ fn compare_function_size(a : FunctionSize, b : FunctionSize) -> Int {
 }
 
 ///|
-fn compare_code_block_size(a : CodeBlockSize, b : CodeBlockSize) -> Int {
+fn compare_code_block_size(a : CodeBlockSize, b : CodeBlockSize) -> Int32 {
   if a.total_bytes > b.total_bytes {
     -1
   } else if a.total_bytes < b.total_bytes {
@@ -461,9 +462,9 @@ fn compare_code_block_size(a : CodeBlockSize, b : CodeBlockSize) -> Int {
 
 ///|
 fn push_unique_u32_with_seen(
-  out : Array[UInt],
-  seen : Map[UInt, Bool],
-  value : UInt,
+  out : Array[UInt32],
+  seen : Map[UInt32, Bool],
+  value : UInt32,
 ) -> Unit {
   if seen.get(value) is Some(_) {
     return
@@ -476,7 +477,7 @@ fn push_unique_u32_with_seen(
 fn push_function_size_with_limit(
   out : Array[FunctionSize],
   entry : FunctionSize,
-  top_limit : UInt,
+  top_limit : UInt32,
 ) -> Unit {
   if top_limit == 0U {
     out.push(entry)
@@ -501,7 +502,7 @@ fn push_function_size_with_limit(
 fn push_code_block_size_with_limit(
   out : Array[CodeBlockSize],
   entry : CodeBlockSize,
-  top_limit : UInt,
+  top_limit : UInt32,
 ) -> Unit {
   if top_limit == 0U {
     out.push(entry)
@@ -524,9 +525,9 @@ fn push_code_block_size_with_limit(
 
 ///|
 fn add_opcode_counter_base(
-  grouped : Map[UInt, OpcodeCounter],
-  opcode : UInt,
-  span_size : UInt,
+  grouped : Map[UInt32, OpcodeCounter],
+  opcode : UInt32,
+  span_size : UInt32,
 ) -> Unit {
   match grouped.get(opcode) {
     Some(prev) =>
@@ -549,9 +550,9 @@ fn add_opcode_counter_base(
 ///|
 fn add_opcode_counter_prefixed(
   grouped : Map[String, OpcodeCounter],
-  opcode : UInt,
-  subopcode : UInt?,
-  span_size : UInt,
+  opcode : UInt32,
+  subopcode : UInt32?,
+  span_size : UInt32,
 ) -> Unit {
   let key = opcode_stat_key(opcode, subopcode)
   match grouped.get(key) {
@@ -563,13 +564,13 @@ fn add_opcode_counter_prefixed(
         total_bytes: prev.total_bytes + span_size,
       })
     None =>
-      grouped.set(key, { opcode, subopcode, count: 1U, total_bytes: span_size })
+      grouped.set(key, { opcode, subopcode, count: 1U, total_bytes: span_size, })
   }
 }
 
 ///|
 fn opcode_stats_from_counters(
-  base_grouped : Map[UInt, OpcodeCounter],
+  base_grouped : Map[UInt32, OpcodeCounter],
   prefixed_grouped : Map[String, OpcodeCounter],
 ) -> Array[OpcodeStat] {
   let out : Array[OpcodeStat] = []
@@ -607,18 +608,19 @@ fn opcode_stats_from_counters(
 }
 
 ///|
+#warnings("-result_error_return")
 pub fn analyze_wasm_breakdown(
   bytes : Bytes,
-  top_limit? : UInt = 0U,
+  top_limit~ : UInt32 = 0U,
 ) -> Result[WasmBreakdownReport, WiteError] {
   try {
     let sections = parse_core_sections_raise(bytes)
     let section_sizes = summarize_sections(sections, false)
     let custom_sections = summarize_custom_sections_raise(sections, bytes)
-    let export_names : Map[UInt, Array[String]] = Map([])
-    let function_names : Map[UInt, String] = Map([])
-    let roots : Array[UInt] = []
-    let root_seen : Map[UInt, Bool] = Map([])
+    let export_names : Map[UInt32, Array[String]] = Map([])
+    let function_names : Map[UInt32, String] = Map([])
+    let roots : Array[UInt32] = []
+    let root_seen : Map[UInt32, Bool] = Map([])
     let mut imported_function_count = 0U
     let mut local_function_count = 0U
     let mut code_bodies : Array[Bytes] = []
@@ -698,10 +700,10 @@ pub fn analyze_wasm_breakdown(
     }
     let top_functions : Array[FunctionSize] = []
     let top_blocks : Array[CodeBlockSize] = []
-    let local_function_indices : Array[UInt] = []
-    let direct_callees_map : Map[UInt, Array[UInt]] = Map([])
-    let body_bytes_map : Map[UInt, UInt] = Map([])
-    let base_opcode_grouped : Map[UInt, OpcodeCounter] = Map([])
+    let local_function_indices : Array[UInt32] = []
+    let direct_callees_map : Map[UInt32, Array[UInt32]] = Map([])
+    let body_bytes_map : Map[UInt32, UInt32] = Map([])
+    let base_opcode_grouped : Map[UInt32, OpcodeCounter] = Map([])
     let prefixed_opcode_grouped : Map[String, OpcodeCounter] = Map([])
     let mut block_count = 0U
     let mut instruction_count = 0U
@@ -728,7 +730,7 @@ pub fn analyze_wasm_breakdown(
         },
         top_limit,
       )
-      let mut direct_callees : Array[UInt] = []
+      let mut direct_callees : Array[UInt32] = []
       let prefix_result = try parse_local_decl_prefix_end(body) catch {
         e => Err(e)
       } noraise {
@@ -798,7 +800,7 @@ pub fn analyze_wasm_breakdown(
     let opcodes = opcode_stats_from_counters(
       base_opcode_grouped, prefixed_opcode_grouped,
     )
-    let visited : Map[UInt, Bool] = Map([])
+    let visited : Map[UInt32, Bool] = Map([])
     let queue = roots.copy()
     let mut head = 0
     while head < queue.length() {

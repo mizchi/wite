@@ -1,5 +1,5 @@
 ///|
-pub fn run_analyze_host(path : String, limit : UInt) -> Unit {
+pub fn run_analyze_host(path : String, limit : UInt32) -> Unit {
   let bytes = read_bytes_or_exit(path)
   match @wite_analyze.analyze_host_generated_code(bytes) {
     Ok(report) => {
@@ -64,7 +64,7 @@ pub fn run_analyze_host(path : String, limit : UInt) -> Unit {
     }
     Err(e) => {
       println("analyze-host failed: " + @wite_core.error_to_string(e))
-      @sys.exit(1)
+      @env.exit(1)
     }
   }
 }
@@ -143,7 +143,7 @@ fn print_optimize_metadata_stage(
 pub fn run_analyze_opt(
   path : String,
   config : @wite_core.OptimizeConfig,
-  function_diff_limit : UInt,
+  function_diff_limit : UInt32,
 ) -> Unit {
   let bytes = read_bytes_or_exit(path)
   match
@@ -171,7 +171,7 @@ pub fn run_analyze_opt(
     }
     Err(e) => {
       println("analyze-opt failed: " + @wite_core.error_to_string(e))
-      @sys.exit(1)
+      @env.exit(1)
     }
   }
 }
@@ -190,19 +190,19 @@ pub fn run_analyze(path : String) -> Unit {
         Ok(summary) => print_call_graph_summary(summary)
         Err(e) => {
           println("analyze failed: " + @wite_core.error_to_string(e))
-          @sys.exit(1)
+          @env.exit(1)
         }
       }
     }
     Err(e) => {
       println("analyze failed: " + @wite_core.error_to_string(e))
-      @sys.exit(1)
+      @env.exit(1)
     }
   }
 }
 
 ///|
-pub fn run_deep_analyze(path : String, limit : UInt) -> Unit {
+pub fn run_deep_analyze(path : String, limit : UInt32) -> Unit {
   let bytes = read_bytes_or_exit(path)
   match @wite_analyze.analyze_wasm_breakdown(bytes, top_limit=limit) {
     Ok(report) => {
@@ -250,7 +250,7 @@ pub fn run_deep_analyze(path : String, limit : UInt) -> Unit {
     }
     Err(e) => {
       println("deep-analyze failed: " + @wite_core.error_to_string(e))
-      @sys.exit(1)
+      @env.exit(1)
     }
   }
 }
@@ -272,7 +272,7 @@ fn run_profile(path : String) -> Unit {
     }
     Err(e) => {
       println("profile failed: " + @wite_core.error_to_string(e))
-      @sys.exit(1)
+      @env.exit(1)
     }
   }
 }
@@ -289,7 +289,7 @@ fn run_profile_with_kind(path : String, kind : BinaryKind) -> Unit {
 async fn run_profile_command(args : Array[String]) -> Unit {
   if args.length() < 3 {
     print_analyze_usage()
-    @sys.exit(1)
+    @env.exit(1)
   }
   let path = args[2]
   let raw_flags : Array[String] = []
@@ -310,7 +310,7 @@ async fn run_profile_command(args : Array[String]) -> Unit {
     if arg == "--kind" {
       if i + 1 >= merged_flags.length() {
         println("missing value after --kind")
-        @sys.exit(1)
+        @env.exit(1)
       }
       kind = parse_binary_kind_or_exit(merged_flags[i + 1], "profile kind")
       i += 2
@@ -322,7 +322,7 @@ async fn run_profile_command(args : Array[String]) -> Unit {
       continue
     }
     println("unknown profile option: " + arg)
-    @sys.exit(1)
+    @env.exit(1)
   }
   run_profile_with_kind(path, kind)
 }

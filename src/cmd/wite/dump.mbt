@@ -1,5 +1,5 @@
 ///|
-fn core_section_name_for_dump(id : UInt) -> String {
+fn core_section_name_for_dump(id : UInt32) -> String {
   match id {
     0U => "Custom"
     1U => "Type"
@@ -19,7 +19,7 @@ fn core_section_name_for_dump(id : UInt) -> String {
 }
 
 ///|
-fn format_hex_offset(offset : Int) -> String {
+fn format_hex_offset(offset : Int32) -> String {
   let mut value = offset
   if value < 0 {
     return "0x0"
@@ -72,14 +72,14 @@ fn run_dump(args : Array[String]) -> Unit {
     println("  --raw        Hex dump of section contents")
     println("  --section=N  Limit --raw/--disassemble to section id N")
     println("  --all        All information")
-    @sys.exit(1)
+    @env.exit(1)
   }
   let input_path = args[2]
   let mut show_headers = false
   let mut show_details = false
   let mut show_disasm = false
   let mut show_raw = false
-  let mut section_filter : Int? = None
+  let mut section_filter : Int32? = None
   for i in 3..<args.length() {
     let arg = args[i]
     match arg {
@@ -99,7 +99,7 @@ fn run_dump(args : Array[String]) -> Unit {
           )
         } else {
           println("unknown dump option: " + arg)
-          @sys.exit(1)
+          @env.exit(1)
         }
     }
   }
@@ -138,7 +138,7 @@ fn dump_core(bytes : Bytes, show_headers : Bool, show_details : Bool) -> Unit {
   let sections = @wite_optimize.parse_core_sections_raise(bytes) catch {
     e => {
       println("parse failed: " + @wite_core.error_to_string(e))
-      @sys.exit(1)
+      @env.exit(1)
       return
     }
   }
@@ -309,7 +309,7 @@ fn dump_component(
   let sections = @wite_optimize.parse_component_sections_raise(bytes) catch {
     e => {
       println("parse failed: " + @wite_core.error_to_string(e))
-      @sys.exit(1)
+      @env.exit(1)
       return
     }
   }
@@ -354,18 +354,18 @@ fn dump_component(
 fn hex_byte(b : Byte) -> String {
   let hi = b.to_int() / 16
   let lo = b.to_int() % 16
-  let hex_char = fn(v : Int) -> Char {
+  let hex_char = fn(v : Int32) -> Char {
     if v < 10 {
-      Int::unsafe_to_char(48 + v)
+      Int32::unsafe_to_char(48 + v)
     } else {
-      Int::unsafe_to_char(87 + v)
+      Int32::unsafe_to_char(87 + v)
     }
   }
   String::from_array([hex_char(hi), hex_char(lo)])
 }
 
 ///|
-fn dump_hex_line(bytes : Bytes, offset : Int, len : Int) -> Unit {
+fn dump_hex_line(bytes : Bytes, offset : Int32, len : Int32) -> Unit {
   let mut line = format_hex_offset(offset)
   // Pad to 8 chars
   let mut pad_count = 0
@@ -391,7 +391,7 @@ fn dump_hex_line(bytes : Bytes, offset : Int, len : Int) -> Unit {
     let ch = bytes[offset + i].to_int()
     ascii = ascii +
       (if ch >= 32 && ch < 127 {
-        String::from_array([Int::unsafe_to_char(ch)])
+        String::from_array([Int32::unsafe_to_char(ch)])
       } else {
         "."
       })
@@ -411,7 +411,7 @@ fn dump_hex_line(bytes : Bytes, offset : Int, len : Int) -> Unit {
 ///|
 fn dump_raw_sections(
   bytes : Bytes,
-  section_filter : Int?,
+  section_filter : Int32?,
   is_component : Bool,
 ) -> Unit {
   let sections = if is_component {
@@ -460,7 +460,7 @@ fn dump_raw_sections(
 }
 
 ///|
-fn wasm_opcode_mnemonic(opcode : UInt) -> String {
+fn wasm_opcode_mnemonic(opcode : UInt32) -> String {
   match opcode {
     0x00U => "unreachable"
     0x01U => "nop"
@@ -526,7 +526,7 @@ fn wasm_opcode_mnemonic(opcode : UInt) -> String {
 }
 
 ///|
-fn dump_disassemble(bytes : Bytes, section_filter : Int?) -> Unit {
+fn dump_disassemble(bytes : Bytes, section_filter : Int32?) -> Unit {
   // Only disassemble code section (id=10) unless overridden
   let target_id = match section_filter {
     Some(id) => id.reinterpret_as_uint()
@@ -563,7 +563,7 @@ fn dump_disassemble(bytes : Bytes, section_filter : Int?) -> Unit {
         _ => return
       }
       // Get function names if available
-      let func_names : Map[UInt, String] = Map([])
+      let func_names : Map[UInt32, String] = Map([])
       for s in sections {
         if s.section_id == 0U && s.custom_name == Some("name") {
           let name_payload = bytes[s.payload_start:s.section_end].to_owned()
@@ -581,7 +581,7 @@ fn dump_disassemble(bytes : Bytes, section_filter : Int?) -> Unit {
         }
       }
       // Get export names
-      let export_names : Map[UInt, Array[String]] = Map([])
+      let export_names : Map[UInt32, Array[String]] = Map([])
       for s in sections {
         if s.section_id == 7U {
           let exp_payload = bytes[s.payload_start:s.section_end].to_owned()
@@ -678,7 +678,7 @@ fn dump_disassemble(bytes : Bytes, section_filter : Int?) -> Unit {
 }
 
 ///|
-fn pad_right(s : String, width : Int) -> String {
+fn pad_right(s : String, width : Int32) -> String {
   let mut out = s
   let mut len = 0
   for _ in s {

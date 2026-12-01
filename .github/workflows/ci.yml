@@ -67,6 +67,6 @@ jobs:
           npm install -g wrangler
           wrangler --version
       - name: Workerd E2E test
-        run: moon test --target js -p mizchi/wite/cmd/wite -f workerd_e2e_wbtest.mbt
+        run: moon test --target js src/cmd/wite/workerd_e2e_wbtest.mbt
       - name: Test examples
         run: just test-examples

@@ -125,7 +125,7 @@ fn resolve_build_input_from_args(
   if args.length() < 3 {
     return match default_input {
       Some(input_path) =>
-        Ok({ input_path, raw_flags: [], explicit_input: false })
+        Ok({ input_path, raw_flags: [], explicit_input: false, })
       None =>
         Err("build requires entry.(wac|wasm) or main.wac/main.wasm in cwd")
     }
@@ -138,7 +138,7 @@ fn resolve_build_input_from_args(
         for i in 2..<args.length() {
           raw_flags.push(args[i])
         }
-        Ok({ input_path, raw_flags, explicit_input: false })
+        Ok({ input_path, raw_flags, explicit_input: false, })
       }
       None =>
         Err("build requires entry.(wac|wasm) or main.wac/main.wasm in cwd")
@@ -148,7 +148,7 @@ fn resolve_build_input_from_args(
   for i in 3..<args.length() {
     raw_flags.push(args[i])
   }
-  Ok({ input_path: token, raw_flags, explicit_input: true })
+  Ok({ input_path: token, raw_flags, explicit_input: true, })
 }
 
 ///|
@@ -169,7 +169,7 @@ fn parse_build_flags(
     if arg == "-o" || arg == "--out" {
       if i + 1 >= merged_flags.length() {
         println("missing output path after " + arg)
-        @sys.exit(1)
+        @env.exit(1)
       }
       output_path = Some(merged_flags[i + 1])
       i += 2
@@ -193,7 +193,7 @@ fn parse_build_flags(
     if arg == "--kind" {
       if i + 1 >= merged_flags.length() {
         println("missing value after --kind")
-        @sys.exit(1)
+        @env.exit(1)
       }
       kind = parse_binary_kind_or_exit(merged_flags[i + 1], "build kind")
       i += 2
@@ -207,7 +207,7 @@ fn parse_build_flags(
     if arg == "--interface" {
       if i + 1 >= merged_flags.length() {
         println("missing value after --interface")
-        @sys.exit(1)
+        @env.exit(1)
       }
       interface_path = Some(merged_flags[i + 1])
       i += 2
@@ -221,7 +221,7 @@ fn parse_build_flags(
     if arg == "--world" {
       if i + 1 >= merged_flags.length() {
         println("missing value after --world")
-        @sys.exit(1)
+        @env.exit(1)
       }
       interface_world = Some(merged_flags[i + 1])
       i += 2
@@ -237,7 +237,7 @@ fn parse_build_flags(
   }
   if interface_world is Some(_) && interface_path is None {
     println("--world requires --interface")
-    @sys.exit(1)
+    @env.exit(1)
   }
   {
     output_path,
@@ -280,7 +280,7 @@ fn build_single_entry(
       Ok(bytes) => bytes
       Err(msg) => {
         println("build failed: " + msg)
-        @sys.exit(1)
+        @env.exit(1)
         b""
       }
     }
@@ -299,7 +299,7 @@ fn build_single_entry(
       if parsed_flags.interface_path is Some(interface_path) {
         if !is_component_wasm(result.bytes) {
           println("build failed: --interface requires component output")
-          @sys.exit(1)
+          @env.exit(1)
         }
         let verify_result = match parsed_flags.interface_world {
           Some(world) =>
@@ -324,7 +324,7 @@ fn build_single_entry(
           }
           Err(msg) => {
             println("build failed: " + msg)
-            @sys.exit(1)
+            @env.exit(1)
           }
         }
       }
@@ -350,7 +350,7 @@ fn build_single_entry(
     }
     Err(msg) => {
       println("build failed: " + msg)
-      @sys.exit(1)
+      @env.exit(1)
     }
   }
 }
@@ -373,7 +373,7 @@ fn materialize_wac_deps_if_needed(
         }
       Err(msg) => {
         println("build failed: " + msg)
-        @sys.exit(1)
+        @env.exit(1)
       }
     }
   }
@@ -396,7 +396,7 @@ async fn run_chunk_build_command(
           "' has no build command and output not found: " +
           output_path,
         )
-        @sys.exit(1)
+        @env.exit(1)
       }
     }
     Some(cmd) => {
@@ -410,7 +410,7 @@ async fn run_chunk_build_command(
       }
       if parts.length() == 0 {
         println("chunk '" + chunk_name + "' has empty build command")
-        @sys.exit(1)
+        @env.exit(1)
         return
       }
       let bin = parts[0]
@@ -433,7 +433,7 @@ async fn run_chunk_build_command(
           exit_code.to_string() +
           ")",
         )
-        @sys.exit(1)
+        @env.exit(1)
       }
     }
   }
@@ -478,7 +478,7 @@ async fn componentize_chunk(
   if embed_exit != 0 {
     let err = embed_stderr.text() catch { _ => "" }
     println("chunk '" + chunk_name + "' embed failed: " + err)
-    @sys.exit(1)
+    @env.exit(1)
   }
   // Step 2: create component from embedded module
   let new_args : Array[String] = [
@@ -491,7 +491,7 @@ async fn componentize_chunk(
   if new_exit != 0 {
     let err = new_stderr.text() catch { _ => "" }
     println("chunk '" + chunk_name + "' componentize failed: " + err)
-    @sys.exit(1)
+    @env.exit(1)
   }
   // Cleanup intermediate file
   @fs.remove_file(component_path) catch {
@@ -501,7 +501,7 @@ async fn componentize_chunk(
 }
 
 ///|
-fn get_file_size(path : String) -> Int {
+fn get_file_size(path : String) -> Int32 {
   let bytes = @fs.read_file_to_bytes(path) catch { _ => return 0 }
   bytes.length()
 }
@@ -547,7 +547,7 @@ async fn build_chunks(
         "' build completed but output not found: " +
         output_path,
       )
-      @sys.exit(1)
+      @env.exit(1)
     }
     // Componentize step (core → component via WIT)
     componentize_chunk(name, chunk, config_dir)
@@ -571,7 +571,7 @@ async fn run_build(args : Array[String]) -> Unit {
       for i in 2..<args.length() {
         fallback_flags.push(args[i])
       }
-      { input_path: "", raw_flags: fallback_flags, explicit_input: false }
+      { input_path: "", raw_flags: fallback_flags, explicit_input: false, }
     }
   }
   let raw_flags = resolved.raw_flags
@@ -633,7 +633,7 @@ async fn run_build(args : Array[String]) -> Unit {
     Err(msg) => {
       if config_selection.env_name is Some(_) {
         println(msg)
-        @sys.exit(1)
+        @env.exit(1)
       }
       None
     }
@@ -715,7 +715,7 @@ async fn run_build(args : Array[String]) -> Unit {
               "build requires entry.(wac|wasm), config input, or main.wac/main.wasm in cwd",
             )
             print_usage()
-            @sys.exit(1)
+            @env.exit(1)
             ""
           }
         }

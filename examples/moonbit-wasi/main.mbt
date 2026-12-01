@@ -1,12 +1,17 @@
 ///|
-fn wasi_fd_write(fd : Int, iovs : Int, iovs_len : Int, nwritten : Int) -> Int = "wasi_snapshot_preview1" "fd_write"
+fn wasi_fd_write(
+  fd : Int32,
+  iovs : Int32,
+  iovs_len : Int32,
+  nwritten : Int32,
+) -> Int32 = "wasi_snapshot_preview1" "fd_write"
 
 ///|
-extern "wasm" fn mem_store32(pos : Int, value : Int) =
+extern "wasm" fn mem_store32(pos : Int32, value : Int32) =
   #|(func (param $pos i32) (param $value i32) (i32.store (local.get $pos) (local.get $value)))
 
 ///|
-extern "wasm" fn mem_store8(pos : Int, value : Int) =
+extern "wasm" fn mem_store8(pos : Int32, value : Int32) =
   #|(func (param $pos i32) (param $value i32) (i32.store8 (local.get $pos) (local.get $value)))
 
 ///|

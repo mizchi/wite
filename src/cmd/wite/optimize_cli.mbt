@@ -5,7 +5,7 @@ fn parse_wasm_opt_level_or_exit(token : String) -> String {
     "-O" | "-O0" | "-O1" | "-O2" | "-O3" | "-O4" | "-Os" | "-Oz" => normalized
     _ => {
       println("invalid baseline-opt-level: " + token)
-      @sys.exit(1)
+      @env.exit(1)
       "-Oz"
     }
   }
@@ -65,12 +65,12 @@ async fn run_wasm_opt_baseline_or_exit(
     let stage = if parts.length() >= 2 { parts[1] } else { "unknown" }
     let detail = if parts.length() >= 3 { parts[2] } else { result }
     println("wasm-opt baseline failed (" + stage + "): " + detail)
-    @sys.exit(1)
+    @env.exit(1)
   }
 }
 
 ///|
-fn parse_keep_custom(args : Array[String], start : Int) -> Array[String] {
+fn parse_keep_custom(args : Array[String], start : Int32) -> Array[String] {
   let keep : Array[String] = []
   for i in start..<args.length() {
     let arg = args[i]
@@ -83,7 +83,10 @@ fn parse_keep_custom(args : Array[String], start : Int) -> Array[String] {
 }
 
 ///|
-fn parse_closed_world_roots(args : Array[String], start : Int) -> Array[String] {
+fn parse_closed_world_roots(
+  args : Array[String],
+  start : Int32,
+) -> Array[String] {
   let roots : Array[String] = []
   for i in start..<args.length() {
     match args[i].strip_prefix("--closed-world-root=") {
@@ -95,7 +98,7 @@ fn parse_closed_world_roots(args : Array[String], start : Int) -> Array[String] 
 }
 
 ///|
-fn parse_excluded_roots(args : Array[String], start : Int) -> Array[String] {
+fn parse_excluded_roots(args : Array[String], start : Int32) -> Array[String] {
   let excludes : Array[String] = []
   for i in start..<args.length() {
     match args[i].strip_prefix("--exclude=") {
@@ -107,10 +110,10 @@ fn parse_excluded_roots(args : Array[String], start : Int) -> Array[String] {
 }
 
 ///|
-fn parse_uint_or_exit(text : String, name : String) -> UInt {
+fn parse_uint_or_exit(text : String, name : String) -> UInt32 {
   if text.is_empty() {
     println("invalid " + name + ": empty string")
-    @sys.exit(1)
+    @env.exit(1)
     return 0U
   }
   let mut value = 0U
@@ -118,7 +121,7 @@ fn parse_uint_or_exit(text : String, name : String) -> UInt {
     let code = ch.to_int()
     if code < 48 || code > 57 {
       println("invalid " + name + ": " + text)
-      @sys.exit(1)
+      @env.exit(1)
       return 0U
     }
     value = value * 10U + (code - 48).reinterpret_as_uint()
@@ -136,10 +139,10 @@ fn split_string(s : String, delim : String) -> Array[String] {
 }
 
 ///|
-fn parse_int_or_exit(text : String, name : String) -> Int {
+fn parse_int_or_exit(text : String, name : String) -> Int32 {
   if text.is_empty() {
     println("invalid " + name + ": empty string")
-    @sys.exit(1)
+    @env.exit(1)
     return 0
   }
   let mut negative = false
@@ -155,7 +158,7 @@ fn parse_int_or_exit(text : String, name : String) -> Int {
     }
     if code < 48 || code > 57 {
       println("invalid " + name + ": " + text)
-      @sys.exit(1)
+      @env.exit(1)
       return 0
     }
     value = value * 10 + (code - 48)
@@ -164,7 +167,7 @@ fn parse_int_or_exit(text : String, name : String) -> Int {
   }
   if !has_digit {
     println("invalid " + name + ": " + text)
-    @sys.exit(1)
+    @env.exit(1)
     return 0
   }
   if negative {
@@ -177,7 +180,7 @@ fn parse_int_or_exit(text : String, name : String) -> Int {
 ///|
 fn parse_runtime_profile_scenarios(
   args : Array[String],
-  start : Int,
+  start : Int32,
 ) -> Array[@wite_core.RuntimeProfileScenario] {
   let scenarios : Array[@wite_core.RuntimeProfileScenario] = []
   for i in start..<args.length() {
@@ -186,19 +189,19 @@ fn parse_runtime_profile_scenarios(
         let spec = spec_text.to_owned()
         if spec.is_empty() {
           println("invalid scenario: empty spec")
-          @sys.exit(1)
+          @env.exit(1)
         }
         let parts = split_string(spec, ":")
         if parts.length() == 0 || parts[0].is_empty() {
           println("invalid scenario: " + spec)
-          @sys.exit(1)
+          @env.exit(1)
         }
         if parts.length() > 2 {
           println("invalid scenario format: " + spec)
-          @sys.exit(1)
+          @env.exit(1)
         }
         let export_name = parts[0]
-        let scenario_args : Array[Int] = []
+        let scenario_args : Array[Int32] = []
         if parts.length() == 2 && !parts[1].is_empty() {
           for raw_arg in split_string(parts[1], ",") {
             if raw_arg.is_empty() {
@@ -228,28 +231,28 @@ priv struct OptimizeCliOptions {
 }
 
 ///|
-fn parse_wasm_opt_optimize_level_or_exit(text : String) -> UInt {
+fn parse_wasm_opt_optimize_level_or_exit(text : String) -> UInt32 {
   let value = parse_uint_or_exit(text, "optimize-level")
   if value > 4U {
     println("invalid optimize-level: " + text + " (expected 0..4)")
-    @sys.exit(1)
+    @env.exit(1)
   }
   value
 }
 
 ///|
-fn parse_wasm_opt_shrink_level_or_exit(text : String) -> UInt {
+fn parse_wasm_opt_shrink_level_or_exit(text : String) -> UInt32 {
   let value = parse_uint_or_exit(text, "shrink-level")
   if value > 2U {
     println("invalid shrink-level: " + text + " (expected 0..2)")
-    @sys.exit(1)
+    @env.exit(1)
   }
   value
 }
 
 ///|
 fn wasm_opt_preset_from_optimize_level(
-  level : UInt,
+  level : UInt32,
 ) -> @wite_core.OptimizeConfig {
   match level {
     0U => @wite_core.OptimizeConfig::o0()
@@ -262,8 +265,8 @@ fn wasm_opt_preset_from_optimize_level(
 
 ///|
 fn derive_preset_from_wasm_opt_levels(
-  optimize_level : UInt?,
-  shrink_level : UInt?,
+  optimize_level : UInt32?,
+  shrink_level : UInt32?,
 ) -> @wite_core.OptimizeConfig? {
   match shrink_level {
     Some(level) =>
@@ -299,8 +302,8 @@ fn parse_optimize_cli_options(flags : Array[String]) -> OptimizeCliOptions {
   let mut closed_world = false
   let mut safe_mode = false
   let mut verbose = false
-  let mut wasm_opt_optimize_level : UInt? = None
-  let mut wasm_opt_shrink_level : UInt? = None
+  let mut wasm_opt_optimize_level : UInt32? = None
+  let mut wasm_opt_shrink_level : UInt32? = None
   let mut i = 0
   while i < flags.length() {
     let flag = flags[i]
@@ -329,7 +332,7 @@ fn parse_optimize_cli_options(flags : Array[String]) -> OptimizeCliOptions {
     if flag == "--optimize-level" || flag == "-ol" {
       if i + 1 >= flags.length() {
         println("missing value after " + flag)
-        @sys.exit(1)
+        @env.exit(1)
       }
       wasm_opt_optimize_level = flags[i + 1]
         |> parse_wasm_opt_optimize_level_or_exit
@@ -420,7 +423,7 @@ fn parse_optimize_cli_options(flags : Array[String]) -> OptimizeCliOptions {
     if flag == "--shrink-level" || flag == "-s" {
       if i + 1 >= flags.length() {
         println("missing value after " + flag)
-        @sys.exit(1)
+        @env.exit(1)
       }
       wasm_opt_shrink_level = flags[i + 1]
         |> parse_wasm_opt_shrink_level_or_exit
@@ -564,7 +567,7 @@ fn parse_optimize_cli_options(flags : Array[String]) -> OptimizeCliOptions {
     if flag == "--rounds" {
       if i + 1 >= flags.length() {
         println("missing value after --rounds")
-        @sys.exit(1)
+        @env.exit(1)
       }
       pass_rounds = parse_uint_or_exit(flags[i + 1], "rounds")
       i += 2
@@ -640,7 +643,7 @@ fn parse_optimize_cli_options(flags : Array[String]) -> OptimizeCliOptions {
     closed_world_root_exports~,
     safe_mode~,
   )
-  { config, excluded_roots, verbose }
+  { config, excluded_roots, verbose, }
 }
 
 ///|

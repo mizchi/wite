@@ -9,11 +9,6 @@ pub fn parse_wasm_metadata(Bytes) -> String
 // Errors
 
 // Types and methods
-type ExportEntry
-
-type FuncSig
-
-type ImportEntry
 
 // Type aliases
 

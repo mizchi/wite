@@ -4,9 +4,9 @@ package "mizchi/wite/types"
 // Values
 pub fn error_to_string(WiteError) -> String
 
-pub fn make_optimize_config(strip_all_custom? : Bool, strip_name_section? : Bool, strip_producers_section? : Bool, strip_debug_sections? : Bool, strip_dwarf_sections? : Bool, strip_target_features_section? : Bool, keep_custom_sections? : Array[String], pass_rounds? : UInt, enable_peephole? : Bool, peephole_remove_nop? : Bool, peephole_remove_const_drop? : Bool, enable_vacuum? : Bool, enable_merge_blocks? : Bool, enable_remove_unused_brs? : Bool, enable_dce? : Bool, enable_dfe? : Bool, enable_merge_similar_functions? : Bool, enable_remove_unused_module_elements? : Bool, enable_experimental_cfp_const_hints? : Bool, closed_world? : Bool, closed_world_root_exports? : Array[String], safe_mode? : Bool) -> OptimizeConfig
+pub fn make_optimize_config(strip_all_custom? : Bool, strip_name_section? : Bool, strip_producers_section? : Bool, strip_debug_sections? : Bool, strip_dwarf_sections? : Bool, strip_target_features_section? : Bool, keep_custom_sections? : Array[String], pass_rounds? : UInt32, enable_peephole? : Bool, peephole_remove_nop? : Bool, peephole_remove_const_drop? : Bool, enable_vacuum? : Bool, enable_merge_blocks? : Bool, enable_remove_unused_brs? : Bool, enable_dce? : Bool, enable_dfe? : Bool, enable_merge_similar_functions? : Bool, enable_remove_unused_module_elements? : Bool, enable_experimental_cfp_const_hints? : Bool, closed_world? : Bool, closed_world_root_exports? : Array[String], safe_mode? : Bool) -> OptimizeConfig
 
-pub fn make_runtime_profile_scenario(String, args? : Array[Int]) -> RuntimeProfileScenario
+pub fn make_runtime_profile_scenario(String, args? : Array[Int32]) -> RuntimeProfileScenario
 
 pub fn optimize_config_from_opt_level(String) -> OptimizeConfig?
 
@@ -20,98 +20,98 @@ pub(all) suberror WiteError {
 
 // Types and methods
 pub(all) struct CallGraphNode {
-  function_index : UInt
-  body_bytes : UInt
+  function_index : UInt32
+  body_bytes : UInt32
   name : String?
   export_names : Array[String]
-  direct_callees : Array[UInt]
+  direct_callees : Array[UInt32]
   reachable_from_roots : Bool
 }
 
 pub(all) struct CallGraphReport {
-  imported_function_count : UInt
-  local_function_count : UInt
-  roots : Array[UInt]
+  imported_function_count : UInt32
+  local_function_count : UInt32
+  roots : Array[UInt32]
   has_indirect_calls : Bool
   partial : Bool
-  reachable_body_bytes : UInt
-  dead_body_bytes : UInt
+  reachable_body_bytes : UInt32
+  dead_body_bytes : UInt32
   nodes : Array[CallGraphNode]
 }
 
 pub(all) struct CallGraphSummary {
-  imported_function_count : UInt
-  local_function_count : UInt
-  roots : Array[UInt]
+  imported_function_count : UInt32
+  local_function_count : UInt32
+  roots : Array[UInt32]
   has_indirect_calls : Bool
   partial : Bool
-  reachable_function_count : UInt
-  dead_function_count : UInt
-  reachable_body_bytes : UInt
-  dead_body_bytes : UInt
+  reachable_function_count : UInt32
+  dead_function_count : UInt32
+  reachable_body_bytes : UInt32
+  dead_body_bytes : UInt32
 }
 
 pub(all) struct CfpConstHintRejectReasonCount {
   reason : String
-  count : UInt
+  count : UInt32
 }
 
 pub(all) struct CodeBlockSize {
-  function_index : UInt
+  function_index : UInt32
   function_name : String?
   export_names : Array[String]
-  block_index : UInt
-  depth : UInt
+  block_index : UInt32
+  depth : UInt32
   kind : String
-  start_offset : UInt
-  end_offset : UInt
-  instruction_count : UInt
-  total_bytes : UInt
+  start_offset : UInt32
+  end_offset : UInt32
+  instruction_count : UInt32
+  total_bytes : UInt32
 }
 
 pub(all) struct CodeBlockSizeReport {
   partial : Bool
-  function_count : UInt
-  block_count : UInt
-  total_body_bytes : UInt
-  total_instruction_bytes : UInt
+  function_count : UInt32
+  block_count : UInt32
+  total_body_bytes : UInt32
+  total_instruction_bytes : UInt32
   blocks : Array[CodeBlockSize]
 }
 
 pub(all) struct ComponentCallGraphReport {
-  module_index : UInt
+  module_index : UInt32
   graph : CallGraphReport
 }
 
 pub(all) struct ComponentCoreOptimizeEntry {
-  module_index : UInt
-  before_bytes : UInt
-  after_bytes : UInt
+  module_index : UInt32
+  before_bytes : UInt32
+  after_bytes : UInt32
   removed_sections : Array[String]
   no_change_reasons : Array[String]
 }
 
 pub(all) struct ComponentCoreOptimizeReport {
-  total_component_bytes : UInt
-  core_module_count : UInt
-  total_core_before_bytes : UInt
-  total_core_after_bytes : UInt
+  total_component_bytes : UInt32
+  core_module_count : UInt32
+  total_core_before_bytes : UInt32
+  total_core_after_bytes : UInt32
   entries : Array[ComponentCoreOptimizeEntry]
 }
 
 pub(all) struct ComponentFunctionSizeReport {
-  module_index : UInt
-  function_count : UInt
-  total_body_bytes : UInt
+  module_index : UInt32
+  function_count : UInt32
+  total_body_bytes : UInt32
   functions : Array[FunctionSize]
 }
 
 pub(all) struct ComponentProfile {
-  total_bytes : UInt
-  import_count : UInt
-  export_count : UInt
-  core_module_count : UInt
-  nested_component_count : UInt
+  total_bytes : UInt32
+  import_count : UInt32
+  export_count : UInt32
+  core_module_count : UInt32
+  nested_component_count : UInt32
   sections : Array[SectionSize]
   core_modules : Array[ModuleProfile]
 }
@@ -136,57 +136,57 @@ pub(all) struct ContractReport {
 
 pub(all) struct CustomSectionBreakdown {
   name : String
-  count : UInt
-  total_bytes : UInt
-  payload_bytes : UInt
-  content_bytes : UInt
+  count : UInt32
+  total_bytes : UInt32
+  payload_bytes : UInt32
+  content_bytes : UInt32
 }
 
 pub(all) struct DceReport {
-  roots : Array[UInt]
+  roots : Array[UInt32]
   partial : Bool
-  removable_function_count : UInt
-  removable_body_bytes : UInt
+  removable_function_count : UInt32
+  removable_body_bytes : UInt32
   removable_functions : Array[FunctionSize]
 }
 
 pub(all) struct FunctionGapEntry {
   match_kind : String
   match_key : String
-  left_function_index : UInt?
-  right_function_index : UInt?
+  left_function_index : UInt32?
+  right_function_index : UInt32?
   left_name : String?
   right_name : String?
   left_export_names : Array[String]
   right_export_names : Array[String]
-  left_body_bytes : UInt
-  right_body_bytes : UInt
-  left_minus_right_bytes : Int
-  abs_gap_bytes : UInt
+  left_body_bytes : UInt32
+  right_body_bytes : UInt32
+  left_minus_right_bytes : Int32
+  abs_gap_bytes : UInt32
 }
 
 pub(all) struct FunctionGapReport {
-  left_total_body_bytes : UInt
-  right_total_body_bytes : UInt
-  left_minus_right_total_bytes : Int
-  unmatched_left_count : UInt
-  unmatched_right_count : UInt
+  left_total_body_bytes : UInt32
+  right_total_body_bytes : UInt32
+  left_minus_right_total_bytes : Int32
+  unmatched_left_count : UInt32
+  unmatched_right_count : UInt32
   entries : Array[FunctionGapEntry]
 }
 
 pub(all) struct FunctionSize {
-  function_index : UInt
-  body_bytes : UInt
+  function_index : UInt32
+  body_bytes : UInt32
   name : String?
   export_names : Array[String]
 }
 
 pub(all) struct FunctionSizeDiff {
-  function_index : UInt
-  before_body_bytes : UInt
-  after_body_bytes : UInt
-  gain_bytes : UInt
-  regression_bytes : UInt
+  function_index : UInt32
+  before_body_bytes : UInt32
+  after_body_bytes : UInt32
+  gain_bytes : UInt32
+  regression_bytes : UInt32
   before_name : String?
   after_name : String?
   export_names : Array[String]
@@ -194,49 +194,49 @@ pub(all) struct FunctionSizeDiff {
 
 pub(all) struct HostCodeHint {
   kind : String
-  function_index : UInt
+  function_index : UInt32
   function_name : String?
-  target_function_index : UInt
+  target_function_index : UInt32
   target_function_name : String?
   export_names : Array[String]
-  appended_i32_const_count : UInt
-  dropped_param_count : UInt
+  appended_i32_const_count : UInt32
+  dropped_param_count : UInt32
 }
 
 pub(all) struct HostGeneratedCodeReport {
-  imported_function_count : UInt
-  local_function_count : UInt
-  param_forwarding_thunk_count : UInt
-  const_forwarding_thunk_count : UInt
-  signature_refinable_thunk_count : UInt
-  cfp_const_hint_section_count : UInt
-  cfp_const_hint_unknown_version_section_count : UInt
-  cfp_const_hint_malformed_section_count : UInt
-  cfp_const_hint_entry_count : UInt
-  cfp_const_hint_usable_entry_count : UInt
+  imported_function_count : UInt32
+  local_function_count : UInt32
+  param_forwarding_thunk_count : UInt32
+  const_forwarding_thunk_count : UInt32
+  signature_refinable_thunk_count : UInt32
+  cfp_const_hint_section_count : UInt32
+  cfp_const_hint_unknown_version_section_count : UInt32
+  cfp_const_hint_malformed_section_count : UInt32
+  cfp_const_hint_entry_count : UInt32
+  cfp_const_hint_usable_entry_count : UInt32
   cfp_const_hint_reject_reason_counts : Array[CfpConstHintRejectReasonCount]
-  cfp_const_specialize_hint_candidate_count : UInt
+  cfp_const_specialize_hint_candidate_count : UInt32
   cfp_const_specialize_hint_reject_reason_counts : Array[CfpConstHintRejectReasonCount]
-  directize_candidate_call_count : UInt
-  dce_removable_function_count : UInt
-  dce_removable_body_bytes : UInt
+  directize_candidate_call_count : UInt32
+  dce_removable_function_count : UInt32
+  dce_removable_body_bytes : UInt32
   dce_partial : Bool
   hints : Array[HostCodeHint]
 }
 
 pub(all) struct HotnessSizeBucket {
   bucket : String
-  count : UInt
-  body_bytes : UInt
+  count : UInt32
+  body_bytes : UInt32
   total_ns : UInt64
 }
 
 pub(all) struct HotnessSizeEntry {
   export_name : String
-  function_index : UInt?
+  function_index : UInt32?
   function_name : String?
-  body_bytes : UInt
-  calls : UInt
+  body_bytes : UInt32
+  calls : UInt32
   total_ns : UInt64
   average_ns : UInt64
   bucket : String
@@ -245,10 +245,10 @@ pub(all) struct HotnessSizeEntry {
 }
 
 pub(all) struct HotnessSizeMatrixReport {
-  iterations : UInt
+  iterations : UInt32
   instantiate_ns : UInt64
   hot_threshold_ns : UInt64
-  large_threshold_bytes : UInt
+  large_threshold_bytes : UInt32
   unresolved_exports : Array[String]
   unresolved_reason_counts : Array[HotnessUnresolvedReasonCount]
   buckets : Array[HotnessSizeBucket]
@@ -257,11 +257,11 @@ pub(all) struct HotnessSizeMatrixReport {
 
 pub(all) struct HotnessUnresolvedReasonCount {
   reason : String
-  count : UInt
+  count : UInt32
 }
 
 pub(all) struct KeepReasonEntry {
-  function_index : UInt
+  function_index : UInt32
   name : String?
   export_names : Array[String]
   reasons : Array[String]
@@ -273,20 +273,20 @@ pub(all) struct KeepReasonReport {
 }
 
 pub(all) struct ModuleProfile {
-  total_bytes : UInt
-  function_count : UInt
-  import_count : UInt
-  export_count : UInt
-  code_body_count : UInt
-  code_body_bytes : UInt
+  total_bytes : UInt32
+  function_count : UInt32
+  import_count : UInt32
+  export_count : UInt32
+  code_body_count : UInt32
+  code_body_bytes : UInt32
   sections : Array[SectionSize]
 }
 
 pub(all) struct OpcodeStat {
   key : String
   mnemonic : String
-  count : UInt
-  total_bytes : UInt
+  count : UInt32
+  total_bytes : UInt32
 }
 
 pub(all) struct OptimizeConfig {
@@ -297,7 +297,7 @@ pub(all) struct OptimizeConfig {
   strip_dwarf_sections : Bool
   strip_target_features_section : Bool
   keep_custom_sections : Array[String]
-  pass_rounds : UInt
+  pass_rounds : UInt32
   enable_peephole : Bool
   peephole_remove_nop : Bool
   peephole_remove_const_drop : Bool
@@ -323,17 +323,17 @@ pub fn OptimizeConfig::os() -> Self
 pub fn OptimizeConfig::oz() -> Self
 
 pub(all) struct OptimizeMetadataReport {
-  before_size : UInt
-  after_size : UInt
-  total_gain_bytes : UInt
-  total_regression_bytes : UInt
+  before_size : UInt32
+  after_size : UInt32
+  total_gain_bytes : UInt32
+  total_regression_bytes : UInt32
   stages : Array[OptimizeStageMetadata]
 }
 
 pub(all) struct OptimizeResult {
   bytes : Bytes
-  before_size : UInt
-  after_size : UInt
+  before_size : UInt32
+  after_size : UInt32
   removed_sections : Array[String]
   observations : Array[String]
   no_change_reasons : Array[String]
@@ -341,12 +341,12 @@ pub(all) struct OptimizeResult {
 
 pub(all) struct OptimizeStageMetadata {
   stage : String
-  before_size : UInt
-  after_size : UInt
-  gain_bytes : UInt
-  regression_bytes : UInt
-  function_gain_bytes : UInt
-  function_regression_bytes : UInt
+  before_size : UInt32
+  after_size : UInt32
+  gain_bytes : UInt32
+  regression_bytes : UInt32
+  function_gain_bytes : UInt32
+  function_regression_bytes : UInt32
   function_diffs : Array[FunctionSizeDiff]
   removed_sections : Array[String]
   observations : Array[String]
@@ -354,30 +354,30 @@ pub(all) struct OptimizeStageMetadata {
 }
 
 pub(all) struct RetainPathEntry {
-  function_index : UInt
+  function_index : UInt32
   name : String?
   export_names : Array[String]
-  body_bytes : UInt
+  body_bytes : UInt32
   root_reasons : Array[String]
-  path : Array[UInt]
+  path : Array[UInt32]
 }
 
 pub(all) struct RetainPathReport {
   partial : Bool
-  roots : Array[UInt]
+  roots : Array[UInt32]
   entries : Array[RetainPathEntry]
 }
 
 pub(all) struct RuntimeFunctionProfile {
   name : String
-  calls : UInt
+  calls : UInt32
   total_ns : UInt64
   average_ns : UInt64
 }
 
 pub(all) struct RuntimeProfile {
   instantiate_ns : UInt64
-  iterations : UInt
+  iterations : UInt32
   functions : Array[RuntimeFunctionProfile]
   skipped_exports : Array[String]
   unresolved_exports : Array[RuntimeUnresolvedExport]
@@ -385,7 +385,7 @@ pub(all) struct RuntimeProfile {
 
 pub(all) struct RuntimeProfileScenario {
   export_name : String
-  args : Array[Int]
+  args : Array[Int32]
 }
 
 pub(all) struct RuntimeUnresolvedExport {
@@ -396,27 +396,27 @@ pub(all) struct RuntimeUnresolvedExport {
 
 pub(all) struct SectionSize {
   key : String
-  section_id : UInt
-  total_bytes : UInt
+  section_id : UInt32
+  total_bytes : UInt32
 }
 
 pub(all) struct WasmBreakdownReport {
-  total_bytes : UInt
+  total_bytes : UInt32
   sections : Array[SectionSize]
   custom_sections : Array[CustomSectionBreakdown]
-  imported_function_count : UInt
-  local_function_count : UInt
+  imported_function_count : UInt32
+  local_function_count : UInt32
   top_functions : Array[FunctionSize]
-  block_count : UInt
+  block_count : UInt32
   top_blocks : Array[CodeBlockSize]
-  instruction_count : UInt
-  instruction_bytes : UInt
+  instruction_count : UInt32
+  instruction_bytes : UInt32
   opcode_partial : Bool
   opcodes : Array[OpcodeStat]
   callgraph_partial : Bool
   has_indirect_calls : Bool
-  reachable_body_bytes : UInt
-  dead_body_bytes : UInt
+  reachable_body_bytes : UInt32
+  dead_body_bytes : UInt32
 }
 
 // Type aliases

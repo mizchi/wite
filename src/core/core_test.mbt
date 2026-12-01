@@ -1,15 +1,15 @@
 ///|
-fn bytes_of(xs : Array[Int]) -> Array[Byte] {
+fn bytes_of(xs : Array[Int32]) -> Array[Byte] {
   xs.map(v => v.to_byte())
 }
 
 ///|
-fn encode_u32_leb128(value : UInt) -> Array[Byte] {
+fn encode_u32_leb128(value : UInt32) -> Array[Byte] {
   [value.to_byte()]
 }
 
 ///|
-fn encode_u32_leb128_wide(value : UInt) -> Array[Byte] {
+fn encode_u32_leb128_wide(value : UInt32) -> Array[Byte] {
   let out : Array[Byte] = []
   let mut current = value
   while true {
@@ -27,7 +27,11 @@ fn encode_u32_leb128_wide(value : UInt) -> Array[Byte] {
 }
 
 ///|
-fn append_section(out : Array[Byte], id : UInt, payload : Array[Byte]) -> Unit {
+fn append_section(
+  out : Array[Byte],
+  id : UInt32,
+  payload : Array[Byte],
+) -> Unit {
   out
   ..push(id.to_byte())
   ..append(encode_u32_leb128(payload.length().reinterpret_as_uint())[:])
@@ -37,7 +41,7 @@ fn append_section(out : Array[Byte], id : UInt, payload : Array[Byte]) -> Unit {
 ///|
 fn append_section_wide(
   out : Array[Byte],
-  id : UInt,
+  id : UInt32,
   payload : Array[Byte],
 ) -> Unit {
   out
@@ -59,7 +63,7 @@ fn ascii_bytes(text : String) -> Array[Byte] {
 fn append_named_custom_section(
   out : Array[Byte],
   name : String,
-  body : Array[Int],
+  body : Array[Int32],
 ) -> Unit {
   let name_bytes = ascii_bytes(name)
   let payload : Array[Byte] = []
@@ -90,9 +94,9 @@ fn append_named_custom_section_bytes(
 ///|
 fn append_wite_cfp_const_hint_section(
   out : Array[Byte],
-  wrapper_index : UInt,
-  target_index : UInt,
-  arg_instrs : Array[Array[Int]],
+  wrapper_index : UInt32,
+  target_index : UInt32,
+  arg_instrs : Array[Array[Int32]],
 ) -> Unit {
   let body : Array[Byte] = []
   body.append(encode_u32_leb128(1U)[:])
@@ -113,14 +117,14 @@ fn append_wite_cfp_const_hint_section(
 ///|
 fn append_wite_cfp_const_hint_section_body(
   out : Array[Byte],
-  body : Array[Int],
+  body : Array[Int32],
 ) -> Unit {
   append_named_custom_section_bytes(out, "wite.cfp_const_hints", bytes_of(body))
 }
 
 ///|
 fn sample_module_with_hint_only_interleaved_const_forwarding_thunk_with_hint_arg_instrs(
-  arg_instrs : Array[Array[Int]],
+  arg_instrs : Array[Array[Int32]],
 ) -> Bytes {
   let out = bytes_of([0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00])
 
@@ -181,9 +185,9 @@ fn sample_module_with_valid_and_invalid_cfp_const_hint_sections_bytes() -> Bytes
 
 ///|
 fn find_keep_reason_entry(
-  entries : Array[KeepReasonEntry],
-  function_index : UInt,
-) -> KeepReasonEntry? {
+  entries : Array[@core.KeepReasonEntry],
+  function_index : UInt32,
+) -> @core.KeepReasonEntry? {
   for entry in entries {
     if entry.function_index == function_index {
       return Some(entry)
@@ -202,7 +206,7 @@ fn split_string(text : String, delim : String) -> Array[String] {
 }
 
 ///|
-fn join_int_csv(values : Array[Int]) -> String {
+fn join_int_csv(values : Array[Int32]) -> String {
   let mut out = ""
   for i in 0..<values.length() {
     if i > 0 {
@@ -468,7 +472,7 @@ fn runtime_export_outputs_equal(
   before_bytes : Bytes,
   after_bytes : Bytes,
   export_name : String,
-  args : Array[Int],
+  args : Array[Int32],
 ) -> Bool {
   let raw = js_compare_export_runtime_outputs(
     before_bytes,
@@ -513,7 +517,7 @@ fn read_zlib_fixture() -> Bytes? {
 
 ///|
 fn zlib_runtime_preserved_with_kind(
-  config : OptimizeConfig,
+  config : @core.OptimizeConfig,
   kind : @wite_optimize.OptimizeKind,
 ) -> Bool {
   guard read_zlib_fixture() is Some(bytes) else { return false }
@@ -600,8 +604,10 @@ fn has_component_export(
 }
 
 ///|
-fn component_dce_kpi_optimize_config(roots : Array[String]) -> OptimizeConfig {
-  make_optimize_config(
+fn component_dce_kpi_optimize_config(
+  roots : Array[String],
+) -> @core.OptimizeConfig {
+  @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -626,8 +632,8 @@ fn component_dce_kpi_optimize_config(roots : Array[String]) -> OptimizeConfig {
 }
 
 ///|
-fn component_gc_optimize_config(roots : Array[String]) -> OptimizeConfig {
-  make_optimize_config(
+fn component_gc_optimize_config(roots : Array[String]) -> @core.OptimizeConfig {
+  @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -784,7 +790,7 @@ fn sample_module_with_hot_size_runtime_gap_bytes() -> Bytes {
   // code section:
   //   #0 light body: locals=0, end
   //   #1 heavy body: locals=0, (i32.const 0; drop) * 20, end
-  let heavy_body : Array[Int] = [0x00]
+  let heavy_body : Array[Int32] = [0x00]
   for _ in 0..<20 {
     heavy_body..push(0x41)..push(0x00).push(0x1a)
   }
@@ -4198,7 +4204,7 @@ fn sample_module_with_reorderable_memories_bytes() -> Bytes {
 }
 
 ///|
-fn bytes_contains_seq(bytes : Bytes, seq : Array[Int]) -> Bool {
+fn bytes_contains_seq(bytes : Bytes, seq : Array[Int32]) -> Bool {
   if seq.length() == 0 {
     return true
   }
@@ -4221,7 +4227,10 @@ fn bytes_contains_seq(bytes : Bytes, seq : Array[Int]) -> Bool {
 }
 
 ///|
-fn find_section_size(sections : Array[SectionSize], key : String) -> UInt? {
+fn find_section_size(
+  sections : Array[@core.SectionSize],
+  key : String,
+) -> UInt32? {
   for section in sections {
     if section.key == key {
       return Some(section.total_bytes)
@@ -4232,9 +4241,9 @@ fn find_section_size(sections : Array[SectionSize], key : String) -> UInt? {
 
 ///|
 fn find_custom_section_breakdown(
-  sections : Array[CustomSectionBreakdown],
+  sections : Array[@core.CustomSectionBreakdown],
   name : String,
-) -> CustomSectionBreakdown? {
+) -> @core.CustomSectionBreakdown? {
   for section in sections {
     if section.name == name {
       return Some(section)
@@ -4244,7 +4253,10 @@ fn find_custom_section_breakdown(
 }
 
 ///|
-fn find_opcode_stat(stats : Array[OpcodeStat], key : String) -> OpcodeStat? {
+fn find_opcode_stat(
+  stats : Array[@core.OpcodeStat],
+  key : String,
+) -> @core.OpcodeStat? {
   for stat in stats {
     if stat.key == key {
       return Some(stat)
@@ -4255,9 +4267,9 @@ fn find_opcode_stat(stats : Array[OpcodeStat], key : String) -> OpcodeStat? {
 
 ///|
 fn find_cfp_const_hint_reject_reason_count(
-  entries : Array[CfpConstHintRejectReasonCount],
+  entries : Array[@core.CfpConstHintRejectReasonCount],
   reason : String,
-) -> CfpConstHintRejectReasonCount? {
+) -> @core.CfpConstHintRejectReasonCount? {
   for entry in entries {
     if entry.reason == reason {
       return Some(entry)
@@ -4268,9 +4280,9 @@ fn find_cfp_const_hint_reject_reason_count(
 
 ///|
 fn find_host_code_hint(
-  hints : Array[HostCodeHint],
+  hints : Array[@core.HostCodeHint],
   kind : String,
-) -> HostCodeHint? {
+) -> @core.HostCodeHint? {
   for hint in hints {
     if hint.kind == kind {
       return Some(hint)
@@ -4281,9 +4293,9 @@ fn find_host_code_hint(
 
 ///|
 fn find_optimize_stage(
-  stages : Array[OptimizeStageMetadata],
+  stages : Array[@core.OptimizeStageMetadata],
   stage : String,
-) -> OptimizeStageMetadata? {
+) -> @core.OptimizeStageMetadata? {
   for item in stages {
     if item.stage == stage {
       return Some(item)
@@ -4294,7 +4306,7 @@ fn find_optimize_stage(
 
 ///|
 fn stage_has_observation_containing(
-  stage : OptimizeStageMetadata,
+  stage : @core.OptimizeStageMetadata,
   needle : String,
 ) -> Bool {
   stage.observations.any(obs => obs.contains(needle))
@@ -4302,9 +4314,9 @@ fn stage_has_observation_containing(
 
 ///|
 fn find_function_size_diff(
-  diffs : Array[FunctionSizeDiff],
-  function_index : UInt,
-) -> FunctionSizeDiff? {
+  diffs : Array[@core.FunctionSizeDiff],
+  function_index : UInt32,
+) -> @core.FunctionSizeDiff? {
   for diff in diffs {
     if diff.function_index == function_index {
       return Some(diff)
@@ -4315,9 +4327,9 @@ fn find_function_size_diff(
 
 ///|
 fn find_function_gap_entry(
-  entries : Array[FunctionGapEntry],
+  entries : Array[@core.FunctionGapEntry],
   match_key : String,
-) -> FunctionGapEntry? {
+) -> @core.FunctionGapEntry? {
   for entry in entries {
     if entry.match_key == match_key {
       return Some(entry)
@@ -4328,9 +4340,9 @@ fn find_function_gap_entry(
 
 ///|
 fn find_retain_path_entry(
-  entries : Array[RetainPathEntry],
-  function_index : UInt,
-) -> RetainPathEntry? {
+  entries : Array[@core.RetainPathEntry],
+  function_index : UInt32,
+) -> @core.RetainPathEntry? {
   for entry in entries {
     if entry.function_index == function_index {
       return Some(entry)
@@ -4341,9 +4353,9 @@ fn find_retain_path_entry(
 
 ///|
 fn find_hotness_size_entry(
-  entries : Array[HotnessSizeEntry],
+  entries : Array[@core.HotnessSizeEntry],
   export_name : String,
-) -> HotnessSizeEntry? {
+) -> @core.HotnessSizeEntry? {
   for entry in entries {
     if entry.export_name == export_name {
       return Some(entry)
@@ -4354,9 +4366,9 @@ fn find_hotness_size_entry(
 
 ///|
 fn find_hotness_size_bucket(
-  buckets : Array[HotnessSizeBucket],
+  buckets : Array[@core.HotnessSizeBucket],
   bucket : String,
-) -> HotnessSizeBucket? {
+) -> @core.HotnessSizeBucket? {
   for item in buckets {
     if item.bucket == bucket {
       return Some(item)
@@ -4367,9 +4379,9 @@ fn find_hotness_size_bucket(
 
 ///|
 fn find_hotness_unresolved_reason(
-  reasons : Array[HotnessUnresolvedReasonCount],
+  reasons : Array[@core.HotnessUnresolvedReasonCount],
   reason : String,
-) -> HotnessUnresolvedReasonCount? {
+) -> @core.HotnessUnresolvedReasonCount? {
   for item in reasons {
     if item.reason == reason {
       return Some(item)
@@ -4397,7 +4409,7 @@ test "analyze section sizes for core module" {
 ///|
 test "optimize for size strips custom sections" {
   let bytes = sample_module_bytes()
-  let config = OptimizeConfig::aggressive()
+  let config = @core.OptimizeConfig::aggressive()
   guard @wite_analyze.optimize_for_size(bytes, config~) is Ok(optimized) else {
     assert_true(false)
     return
@@ -4418,7 +4430,7 @@ test "optimize for size strips custom sections" {
 ///|
 test "optimize can strip debug/dwarf/target-features sections" {
   let bytes = sample_module_with_misc_custom_sections_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -4447,7 +4459,7 @@ test "optimize can strip debug/dwarf/target-features sections" {
 
 ///|
 test "opt level presets map to expected optimizer knobs" {
-  guard optimize_config_from_opt_level("-O0") is Some(o0) else {
+  guard @core.optimize_config_from_opt_level("-O0") is Some(o0) else {
     assert_true(false)
     return
   }
@@ -4458,7 +4470,7 @@ test "opt level presets map to expected optimizer knobs" {
   assert_true(!o0.closed_world)
   assert_true(!o0.safe_mode)
   assert_eq(o0.pass_rounds, 1U)
-  guard optimize_config_from_opt_level("-O1") is Some(o1) else {
+  guard @core.optimize_config_from_opt_level("-O1") is Some(o1) else {
     assert_true(false)
     return
   }
@@ -4471,7 +4483,7 @@ test "opt level presets map to expected optimizer knobs" {
   assert_true(o1.strip_debug_sections)
   assert_true(o1.strip_dwarf_sections)
   assert_true(o1.strip_target_features_section)
-  guard optimize_config_from_opt_level("-O2") is Some(o2) else {
+  guard @core.optimize_config_from_opt_level("-O2") is Some(o2) else {
     assert_true(false)
     return
   }
@@ -4481,7 +4493,7 @@ test "opt level presets map to expected optimizer knobs" {
   assert_true(!o2.closed_world)
   assert_true(!o2.safe_mode)
   assert_eq(o2.pass_rounds, 2U)
-  guard optimize_config_from_opt_level("-Oz") is Some(oz) else {
+  guard @core.optimize_config_from_opt_level("-Oz") is Some(oz) else {
     assert_true(false)
     return
   }
@@ -4491,7 +4503,7 @@ test "opt level presets map to expected optimizer knobs" {
   assert_true(!oz.closed_world)
   assert_true(!oz.safe_mode)
   assert_eq(oz.pass_rounds, 8U)
-  match optimize_config_from_opt_level("-Ox") {
+  match @core.optimize_config_from_opt_level("-Ox") {
     Some(_) => assert_true(false)
     None => ()
   }
@@ -4499,17 +4511,17 @@ test "opt level presets map to expected optimizer knobs" {
 
 ///|
 test "make optimize config can enable closed-world mode" {
-  let default_config = make_optimize_config()
+  let default_config = @core.make_optimize_config()
   assert_true(!default_config.closed_world)
   assert_eq(default_config.closed_world_root_exports.length(), 0)
   assert_true(!default_config.safe_mode)
-  let closed_world_config = make_optimize_config(closed_world=true)
+  let closed_world_config = @core.make_optimize_config(closed_world=true)
   assert_true(closed_world_config.closed_world)
-  let closed_world_with_roots = make_optimize_config(closed_world=true, closed_world_root_exports=[
+  let closed_world_with_roots = @core.make_optimize_config(closed_world=true, closed_world_root_exports=[
     "keep",
   ])
   assert_eq(closed_world_with_roots.closed_world_root_exports, ["keep"])
-  let safe_mode_config = make_optimize_config(
+  let safe_mode_config = @core.make_optimize_config(
     closed_world=true,
     closed_world_root_exports=["keep"],
     safe_mode=true,
@@ -4520,7 +4532,7 @@ test "make optimize config can enable closed-world mode" {
 ///|
 test "optimize with -O0 preset disables size passes" {
   let bytes = sample_module_with_peephole_bytes()
-  let config = match optimize_config_from_opt_level("-O0") {
+  let config = match @core.optimize_config_from_opt_level("-O0") {
     Some(v) => v
     None => {
       assert_true(false)
@@ -4541,7 +4553,7 @@ test "optimize with -O0 preset disables size passes" {
 ///|
 test "optimize with -O2 preset applies dce" {
   let bytes = sample_module_with_dce_reindex_bytes()
-  let config = match optimize_config_from_opt_level("-O2") {
+  let config = match @core.optimize_config_from_opt_level("-O2") {
     Some(v) => v
     None => {
       assert_true(false)
@@ -4595,7 +4607,7 @@ test "analyze function sizes with names and exports" {
 ///|
 test "analyze function gap matches exports and reports byte deltas" {
   let before = sample_module_with_hot_size_runtime_gap_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -5024,7 +5036,7 @@ test "analyze optimize metadata reports stage waterfall" {
   let bytes = sample_module_with_dead_function_bytes()
   guard @wite_analyze.analyze_optimize_metadata(
       bytes,
-      config=OptimizeConfig::o1(),
+      config=@core.OptimizeConfig::o1(),
     )
     is Ok(report) else {
     assert_true(false)
@@ -5058,7 +5070,7 @@ test "analyze optimize metadata reports stage waterfall" {
 ///|
 test "analyze optimize metadata reports experimental cfp-const hint observations" {
   let bytes = sample_module_with_valid_and_invalid_cfp_const_hint_sections_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     enable_dce=true,
     enable_experimental_cfp_const_hints=true,
   )
@@ -5096,7 +5108,7 @@ test "analyze optimize metadata reports experimental cfp-const hint observations
 ///|
 test "optimize reports experimental cfp-const hint observations" {
   let bytes = sample_module_with_valid_and_invalid_cfp_const_hint_sections_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     enable_dce=true,
     enable_experimental_cfp_const_hints=true,
   )
@@ -5132,7 +5144,7 @@ test "optimize reports retained cfp-const hint section when no hint rewrite fire
       [0x20, 0x00],
     ],
   )
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -5199,7 +5211,7 @@ test "analyze dce report extracts removable functions" {
 ///|
 test "analyze keep reasons reports export and call-based keep causes" {
   let bytes = sample_module_with_dce_reindex_bytes()
-  let config = make_optimize_config(closed_world=true, closed_world_root_exports=[
+  let config = @core.make_optimize_config(closed_world=true, closed_world_root_exports=[
     "main",
   ])
   guard @wite_analyze.analyze_keep_reasons(bytes, config~) is Ok(report) else {
@@ -5227,7 +5239,7 @@ test "analyze keep reasons reports export and call-based keep causes" {
 ///|
 test "analyze keep reasons honors safe-mode override" {
   let bytes = sample_module_with_two_exported_functions_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     closed_world=true,
     closed_world_root_exports=["keep"],
     safe_mode=true,
@@ -5252,7 +5264,7 @@ test "analyze keep reasons honors safe-mode override" {
 ///|
 test "analyze retain paths reports root to callee chain" {
   let bytes = sample_module_with_dead_function_bytes()
-  let config = make_optimize_config(closed_world=true, closed_world_root_exports=[
+  let config = @core.make_optimize_config(closed_world=true, closed_world_root_exports=[
     "main",
   ])
   guard @wite_analyze.analyze_retain_paths(bytes, config~) is Ok(report) else {
@@ -5305,7 +5317,7 @@ test "optimize with dce apply removes dead and rewrites calls" {
   }
   assert_eq(before_graph.dead_body_bytes, 2U)
   assert_eq(before_graph.nodes[0].direct_callees, [2U])
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -5338,7 +5350,7 @@ test "optimize with dce apply removes dead and rewrites calls" {
 ///|
 test "optimize with dce apply preserves runtime output" {
   let bytes = sample_module_with_dce_reindex_result_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -5370,7 +5382,7 @@ test "optimize with closed-world dce filters export roots by name" {
     return
   }
   assert_eq(before.function_count, 2U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -5410,7 +5422,7 @@ test "optimize with closed-world dce filters export roots by name" {
 ///|
 test "optimize with safe-mode disables closed-world dce filtering" {
   let bytes = sample_module_with_two_exported_functions_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -5440,7 +5452,7 @@ test "optimize with safe-mode disables closed-world dce filtering" {
 ///|
 test "optimize with dce prunes now-unused function types" {
   let bytes = sample_module_with_unused_function_types_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     enable_peephole=false,
     enable_vacuum=false,
     enable_merge_blocks=false,
@@ -5473,7 +5485,7 @@ test "optimize with dce prunes now-unused function types" {
 ///|
 test "optimize rewrites call_indirect type indices after type pruning" {
   let bytes = sample_module_with_call_indirect_type_gap_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     enable_peephole=false,
     enable_vacuum=false,
     enable_merge_blocks=false,
@@ -5493,7 +5505,7 @@ test "optimize rewrites call_indirect type indices after type pruning" {
 ///|
 test "optimize with dce apply rewrites global and element refs" {
   let bytes = sample_module_with_global_and_element_refs_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -5565,7 +5577,7 @@ test "analyze call graph roots element refs by used table index" {
 ///|
 test "optimize with dce keeps functions referenced by global/element roots" {
   let bytes = sample_module_with_global_and_element_root_only_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -5592,7 +5604,7 @@ test "optimize with dce keeps functions referenced by global/element roots" {
 ///|
 test "optimize with rume apply removes unused table and element segment" {
   let bytes = sample_module_with_unused_table_and_element_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -5617,7 +5629,7 @@ test "optimize with rume apply removes unused table and element segment" {
 ///|
 test "optimize with rume apply rewrites table.init elem index after element removal" {
   let bytes = sample_module_with_table_init_elem_reindex_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -5641,7 +5653,7 @@ test "optimize with rume apply rewrites table.init elem index after element remo
 ///|
 test "optimize with rume apply honors closed-world export roots" {
   let bytes = sample_module_with_two_exported_functions_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -5678,7 +5690,7 @@ test "optimize with rume apply removes unused import/global/memory/table and rem
     return
   }
   assert_eq(before_profile.import_count, 6U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -5740,7 +5752,7 @@ test "optimize removes duplicate imports and remaps all related indices" {
     return
   }
   assert_eq(before_profile.import_count, 8U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -5796,7 +5808,7 @@ test "optimize removes duplicate function imports with equivalent type entries" 
     return
   }
   assert_eq(before_profile.import_count, 2U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -5830,7 +5842,7 @@ test "optimize removes duplicate function imports with equivalent type entries" 
 ///|
 test "optimize simplify-globals rewrites immutable global.get to i32.const" {
   let bytes = sample_module_with_simplifiable_global_get_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -5858,7 +5870,7 @@ test "optimize simplify-globals rewrites immutable global.get to i32.const" {
 ///|
 test "optimize reorder-globals remaps global indices in code and exports" {
   let bytes = sample_module_with_reorderable_globals_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -5889,7 +5901,7 @@ test "optimize reorder-globals remaps global indices in code and exports" {
 ///|
 test "optimize memory-packing reorders local memories and remaps users" {
   let bytes = sample_module_with_reorderable_memories_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -5936,7 +5948,7 @@ test "kpi rume gain fixture has positive post-dce to post-rume delta" {
       return
     }
   }
-  let pre_config = make_optimize_config(
+  let pre_config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=true,
     strip_producers_section=true,
@@ -5949,7 +5961,7 @@ test "kpi rume gain fixture has positive post-dce to post-rume delta" {
     enable_merge_similar_functions=false,
     enable_remove_unused_module_elements=false,
   )
-  let post_dce_config = make_optimize_config(
+  let post_dce_config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=true,
     strip_producers_section=true,
@@ -5962,7 +5974,7 @@ test "kpi rume gain fixture has positive post-dce to post-rume delta" {
     enable_merge_similar_functions=true,
     enable_remove_unused_module_elements=false,
   )
-  let post_rume_config = make_optimize_config(
+  let post_rume_config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=true,
     strip_producers_section=true,
@@ -6005,7 +6017,7 @@ test "optimize -O1 shrinks rume gain fixture by removing table.size drop" {
       return
     }
   }
-  let config = OptimizeConfig::o1()
+  let config = @core.OptimizeConfig::o1()
   guard @wite_analyze.optimize_for_size(bytes, config~) is Ok(optimized) else {
     assert_true(false)
     return
@@ -6025,7 +6037,7 @@ test "kpi directize gain fixture records directize call rewrite" {
       return
     }
   }
-  let pre_config = make_optimize_config(
+  let pre_config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=true,
     strip_producers_section=true,
@@ -6038,7 +6050,7 @@ test "kpi directize gain fixture records directize call rewrite" {
     enable_merge_similar_functions=false,
     enable_remove_unused_module_elements=false,
   )
-  let post_dce_config = make_optimize_config(
+  let post_dce_config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=true,
     strip_producers_section=true,
@@ -6051,7 +6063,7 @@ test "kpi directize gain fixture records directize call rewrite" {
     enable_merge_similar_functions=true,
     enable_remove_unused_module_elements=false,
   )
-  let post_rume_config = make_optimize_config(
+  let post_rume_config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=true,
     strip_producers_section=true,
@@ -6095,7 +6107,7 @@ test "optimize with dfe apply merges duplicate functions" {
   }
   assert_eq(before_profile.function_count, 3U)
   assert_eq(before_profile.code_body_count, 3U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -6136,7 +6148,7 @@ test "optimize with dfe apply merges duplicate functions" {
 ///|
 test "optimize type refining unlocks dfe across duplicated type entries" {
   let bytes = sample_module_with_duplicate_functions_but_split_types_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -6167,7 +6179,7 @@ test "optimize type refining unlocks dfe across duplicated type entries" {
 ///|
 test "optimize type refining works on gc-mixed type section and unlocks dfe" {
   let bytes = sample_module_with_duplicate_functions_but_split_types_and_gc_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -6199,7 +6211,7 @@ test "optimize type refining works on gc-mixed type section and unlocks dfe" {
 ///|
 test "optimize type refining considers gc hierarchy-equivalent refs and unlocks dfe" {
   let bytes = sample_module_with_gc_hierarchy_duplicate_function_types_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -6233,7 +6245,7 @@ test "optimize type refining considers gc hierarchy-equivalent refs and unlocks 
 ///|
 test "optimize coalesce-locals tolerates gc-mixed type section" {
   let bytes = sample_module_with_gc_hierarchy_duplicate_function_types_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -6255,7 +6267,7 @@ test "optimize coalesce-locals tolerates gc-mixed type section" {
 ///|
 test "optimize inlining-optimizing rewrites call on gc-mixed type section and enables dce" {
   let bytes = sample_module_with_inlining_const_callee_and_gc_ref_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -6291,7 +6303,7 @@ test "optimize inlining-optimizing rewrites call on gc-mixed type section and en
 ///|
 test "optimize signature pruning removes unused trailing params and rewrites callers" {
   let bytes = sample_module_with_signature_pruning_candidate_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -6327,7 +6339,7 @@ test "optimize signature pruning removes unused trailing params and rewrites cal
 ///|
 test "optimize inlining-optimizing rewrites call to inline const and enables dce" {
   let bytes = sample_module_with_inlining_const_callee_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -6364,7 +6376,7 @@ test "optimize inlining-optimizing rewrites call to inline const and enables dce
 ///|
 test "optimize inlining-optimizing removes identity call and enables dce" {
   let bytes = sample_module_with_inlining_identity_callee_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -6402,7 +6414,7 @@ test "optimize inlining-optimizing removes identity call and enables dce" {
 ///|
 test "optimize inlining-optimizing rewrites call to drop-only callee and enables dce" {
   let bytes = sample_module_with_inlining_drop_sink_callee_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -6438,7 +6450,7 @@ test "optimize inlining-optimizing rewrites call to drop-only callee and enables
 ///|
 test "optimize inlining-optimizing accepts explicit return in drop-only callee" {
   let bytes = sample_module_with_inlining_drop_sink_return_callee_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -6474,7 +6486,7 @@ test "optimize inlining-optimizing accepts explicit return in drop-only callee" 
 ///|
 test "optimize inlining-optimizing inlines prefix-param expression callee and enables dce" {
   let bytes = sample_module_with_inlining_prefix_param_expr_callee_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -6513,7 +6525,7 @@ test "optimize inlining-optimizing inlines prefix-param expression callee and en
 ///|
 test "optimize inlining-optimizing inlines prefix-param expression callee with explicit return" {
   let bytes = sample_module_with_inlining_prefix_param_expr_return_callee_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -6549,7 +6561,7 @@ test "optimize inlining-optimizing inlines prefix-param expression callee with e
 ///|
 test "optimize inlining-optimizing accepts unused locals in noop callee" {
   let bytes = sample_module_with_inlining_unused_local_noop_callee_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -6585,7 +6597,7 @@ test "optimize inlining-optimizing accepts unused locals in noop callee" {
 ///|
 test "optimize inlining-optimizing accepts unique private callee when total size shrinks" {
   let bytes = sample_module_with_inlining_unique_growth_positive_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -6628,7 +6640,7 @@ test "optimize inlining-optimizing accepts unique private callee when total size
 ///|
 test "optimize inlining-optimizing inlines param reread callee via temp locals" {
   let bytes = sample_module_with_inlining_param_reread_callee_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -6666,7 +6678,7 @@ test "optimize inlining-optimizing inlines param reread callee via temp locals" 
 ///|
 test "optimize inlining-optimizing accepts repeated positive-growth private callee" {
   let bytes = sample_module_with_inlining_repeated_growth_positive_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -6702,7 +6714,7 @@ test "optimize inlining-optimizing accepts repeated positive-growth private call
 ///|
 test "optimize inlining-optimizing inlines callee local reread via temp locals" {
   let bytes = sample_module_with_inlining_local_reread_callee_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -6740,7 +6752,7 @@ test "optimize inlining-optimizing inlines callee local reread via temp locals" 
 ///|
 test "optimize inlining-optimizing inlines if-return const wrapper callee" {
   let bytes = sample_module_with_inlining_if_return_const_callee_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -6781,7 +6793,7 @@ test "optimize inlining-optimizing inlines if-return const wrapper callee" {
 ///|
 test "optimize inlining-optimizing inlines if unit wrapper callee" {
   let bytes = sample_module_with_inlining_if_unit_wrapper_callee_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -6822,7 +6834,7 @@ test "optimize inlining-optimizing inlines if unit wrapper callee" {
 ///|
 test "optimize inlining-optimizing inlines local control-flow callee" {
   let bytes = sample_module_with_inlining_local_control_flow_callee_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -6858,7 +6870,7 @@ test "optimize inlining-optimizing inlines local control-flow callee" {
 ///|
 test "optimize dae-optimizing removes pure expression for dropped argument" {
   let bytes = sample_module_with_dae_expression_drop_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -6890,7 +6902,7 @@ test "optimize dae-optimizing removes pure expression for dropped argument" {
 ///|
 test "optimize remove-unused-types prunes unused private gc type" {
   let bytes = sample_module_with_unused_private_gc_type_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -6914,7 +6926,7 @@ test "optimize remove-unused-types prunes unused private gc type" {
 ///|
 test "optimize remove-unused-types keeps referenced private gc type" {
   let bytes = sample_module_with_referenced_private_gc_type_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -6943,7 +6955,7 @@ test "optimize vacuum removes unreachable tail" {
     return
   }
   assert_eq(before.code_body_bytes, 6U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -6964,7 +6976,7 @@ test "optimize vacuum removes unreachable tail" {
 ///|
 test "optimize vacuum works even when peephole is disabled" {
   let bytes = sample_module_with_unreachable_tail_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -6995,7 +7007,7 @@ test "optimize remove-unused-brs and merge-blocks shrink block wrapper" {
     return
   }
   assert_eq(before.code_body_bytes, 7U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -7017,7 +7029,7 @@ test "optimize remove-unused-brs and merge-blocks shrink block wrapper" {
 ///|
 test "optimize treats pass_rounds=0 as one round" {
   let bytes = sample_module_with_peephole_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -7046,7 +7058,7 @@ test "optimize with merge-similar-functions removes forwarding thunks" {
     return
   }
   assert_eq(before_profile.function_count, 4U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -7092,7 +7104,7 @@ test "optimize with merge-similar-functions merges identical function bodies" {
     return
   }
   assert_eq(before_profile.function_count, 3U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -7129,7 +7141,7 @@ test "optimize with merge-similar-functions removes param-forwarding thunk" {
     return
   }
   assert_eq(before_profile.function_count, 3U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -7167,7 +7179,7 @@ test "optimize cfp rewrites forwarding calls and enables dce without msf" {
     return
   }
   assert_eq(before_profile.function_count, 4U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -7209,7 +7221,7 @@ test "optimize cfp phase2 rewrites param-forwarding thunk and enables dce" {
     return
   }
   assert_eq(before_profile.function_count, 3U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -7249,7 +7261,7 @@ test "optimize cfp phase2 rewrites forwarding thunk with unused locals and enabl
     return
   }
   assert_eq(before_profile.function_count, 3U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -7289,7 +7301,7 @@ test "optimize cfp phase2 rewrites forwarding thunk with call+return and enables
     return
   }
   assert_eq(before_profile.function_count, 3U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -7329,7 +7341,7 @@ test "optimize cfp rewrites param-forwarding thunk when wrapper/target type indi
     return
   }
   assert_eq(before_profile.function_count, 3U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -7364,7 +7376,7 @@ test "optimize cfp rewrites param-forwarding thunk when wrapper/target type indi
 ///|
 test "optimize cfp skips rewrites that increase call immediate leb size" {
   let bytes = sample_module_with_cfp_target_leb_growth_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -7404,7 +7416,7 @@ test "optimize cfp-const rewrites const-forwarding thunk and enables dce" {
     return
   }
   assert_eq(before_profile.function_count, 3U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -7446,7 +7458,7 @@ test "optimize cfp-const rewrites interleaved const-forwarding thunk and enables
     return
   }
   assert_eq(before_profile.function_count, 3U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -7483,7 +7495,7 @@ test "optimize cfp-const rewrites interleaved const-forwarding thunk and enables
 ///|
 test "optimize cfp-const rewrites hinted interleaved const thunk and strips hint section" {
   let bytes = sample_module_with_hint_only_interleaved_const_forwarding_thunk_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -7522,7 +7534,7 @@ test "optimize cfp-const rewrites hinted interleaved const thunk and strips hint
 ///|
 test "optimize cfp-const ignores hinted interleaved const thunk unless experimental flag is enabled" {
   let bytes = sample_module_with_hint_only_interleaved_const_forwarding_thunk_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -7562,7 +7574,7 @@ test "optimize cfp-const ignores hinted thunk when a wrapper param is reused twi
       [0x20, 0x00],
     ],
   )
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -7603,7 +7615,7 @@ test "optimize cfp-const ignores hinted thunk when arg bytes contain extra instr
       [0x20, 0x01],
     ],
   )
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -7644,7 +7656,7 @@ test "optimize const-target-specialize rewrites interleaved const thunk with mut
     return
   }
   assert_eq(before_profile.function_count, 3U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -7682,7 +7694,7 @@ test "optimize const-target-specialize rewrites interleaved const thunk with mut
 ///|
 test "optimize const-target-specialize rewrites hinted interleaved const thunk and strips hint section" {
   let bytes = sample_module_with_hint_only_interleaved_const_target_specialization_thunk_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -7722,7 +7734,7 @@ test "optimize const-target-specialize rewrites hinted interleaved const thunk a
 ///|
 test "optimize const-target-specialize ignores hinted thunk unless experimental flag is enabled" {
   let bytes = sample_module_with_hint_only_interleaved_const_target_specialization_thunk_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -7758,7 +7770,7 @@ test "optimize cfp-const rewrites f32-const forwarding thunk and enables dce" {
     return
   }
   assert_eq(before_profile.function_count, 3U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -7800,7 +7812,7 @@ test "optimize cfp-const rewrites thunk with unused locals and enables dce" {
     return
   }
   assert_eq(before_profile.function_count, 3U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -7842,7 +7854,7 @@ test "optimize cfp-const rewrites thunk with call+return and enables dce" {
     return
   }
   assert_eq(before_profile.function_count, 3U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -7884,7 +7896,7 @@ test "optimize signature-refining phase3 rewrites mismatched forwarding thunk in
     return
   }
   assert_eq(before_profile.function_count, 3U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -7929,7 +7941,7 @@ test "optimize signature-refining phase3 rewrites forwarding thunk with call+ret
     return
   }
   assert_eq(before_profile.function_count, 3U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -7974,7 +7986,7 @@ test "optimize signature-refining phase3 rewrites forwarding thunk with unused l
     return
   }
   assert_eq(before_profile.function_count, 3U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -8019,7 +8031,7 @@ test "optimize signature-refining phase3 rewrites drop-result forwarding thunk" 
     return
   }
   assert_eq(before_profile.function_count, 3U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -8060,7 +8072,7 @@ test "optimize signature-refining phase3 rewrites drop-result call+return thunk"
     return
   }
   assert_eq(before_profile.function_count, 3U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -8101,7 +8113,7 @@ test "optimize signature-refining phase3 rewrites const-forward+param-drop thunk
     return
   }
   assert_eq(before_profile.function_count, 3U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -8145,7 +8157,7 @@ test "optimize signature-refining phase3 rewrites const-forward+param-drop call+
     return
   }
   assert_eq(before_profile.function_count, 3U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -8184,7 +8196,7 @@ test "optimize signature-refining phase3 rewrites const-forward+param-drop call+
 ///|
 test "optimize dce cluster rolls back when passes regress size" {
   let bytes = sample_module_with_cfp_const_size_regression_guard_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -8226,7 +8238,7 @@ test "optimize peephole removes nop and const-drop" {
     return
   }
   assert_eq(before.code_body_bytes, 8U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -8252,7 +8264,7 @@ test "optimize peephole precomputes i32.const+i32.const+i32.add" {
     return
   }
   assert_eq(before.code_body_bytes, 7U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -8288,7 +8300,7 @@ test "optimize peephole precomputes i32.add with multibyte nonnegative consts" {
     return
   }
   assert_eq(before.code_body_bytes, 8U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -8324,7 +8336,7 @@ test "optimize peephole precomputes wrapping i32.add constants" {
     return
   }
   assert_eq(before.code_body_bytes, 11U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -8363,7 +8375,7 @@ test "optimize peephole precomputes i32.const+i32.const+i32.sub" {
     return
   }
   assert_eq(before.code_body_bytes, 7U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -8400,7 +8412,7 @@ test "optimize peephole precomputes i32.const+i32.const+i32.cmp" {
     return
   }
   assert_eq(before.code_body_bytes, 10U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -8438,7 +8450,7 @@ test "optimize peephole precomputes i32.const+i32.const+i32.cmp with signed imme
     return
   }
   assert_eq(before.code_body_bytes, 7U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -8475,7 +8487,7 @@ test "optimize peephole folds local.get+i32.const+i32.add into i32.load offset" 
     return
   }
   assert_eq(before.code_body_bytes, 10U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -8515,7 +8527,7 @@ test "optimize peephole keeps i32.load add pattern when safe_mode=true" {
     return
   }
   assert_eq(before.code_body_bytes, 10U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -8556,7 +8568,7 @@ test "optimize peephole folds local.get+i32.const+i32.add into i32.store offset"
     return
   }
   assert_eq(before.code_body_bytes, 12U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -8597,7 +8609,7 @@ test "optimize peephole keeps i32.store add pattern when safe_mode=true" {
     assert_true(false)
     return
   }
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -8630,7 +8642,7 @@ test "optimize peephole keeps i32.store add pattern when safe_mode=true" {
 ///|
 test "optimize peephole store offset folding preserves runtime semantics in normal range" {
   let bytes = sample_module_with_i32_store_offset_runtime_guard_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -8660,7 +8672,7 @@ test "optimize peephole store offset folding preserves runtime semantics in norm
 ///|
 test "optimize peephole store offset folding is disabled by safe_mode for wrap-sensitive inputs" {
   let bytes = sample_module_with_i32_store_offset_runtime_guard_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -8696,7 +8708,7 @@ test "optimize peephole rewrites local.set+local.get to local.tee" {
     return
   }
   assert_eq(before.code_body_bytes, 10U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -8730,7 +8742,7 @@ test "optimize peephole removes local.get+drop" {
     return
   }
   assert_eq(before.code_body_bytes, 5U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -8763,7 +8775,7 @@ test "optimize peephole rewrites local.tee+drop to local.set" {
     return
   }
   assert_eq(before.code_body_bytes, 9U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -8797,7 +8809,7 @@ test "optimize peephole removes local.get+local.set noop" {
     return
   }
   assert_eq(before.code_body_bytes, 6U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -8830,7 +8842,7 @@ test "optimize peephole simplifies local.get+local.tee to local.get" {
     return
   }
   assert_eq(before.code_body_bytes, 6U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -8863,7 +8875,7 @@ test "optimize peephole removes i32 arithmetic identity operations" {
     return
   }
   assert_eq(before.code_body_bytes, 13U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -8899,7 +8911,7 @@ test "optimize-instructions simplifies i32 identity and same-local patterns" {
     return
   }
   assert_eq(before.code_body_bytes, 16U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -8942,7 +8954,7 @@ test "optimize-instructions simplifies bitwise and cmp with i32.const 0" {
     return
   }
   assert_eq(before.code_body_bytes, 26U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -8983,7 +8995,7 @@ test "optimize-instructions simplifies const-first bitwise and cmp patterns" {
     return
   }
   assert_eq(before.code_body_bytes, 25U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -9032,7 +9044,7 @@ test "optimize-instructions simplifies get-first mul-zero and or-minus-one patte
     return
   }
   assert_eq(before.code_body_bytes, 13U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -9075,7 +9087,7 @@ test "optimize local-cse rewrites local.get+local.set+local.get" {
     return
   }
   assert_eq(before.code_body_bytes, 10U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -9113,7 +9125,7 @@ test "optimize rse rewrites local.tee+local.set(same) to local.set" {
     return
   }
   assert_eq(before.code_body_bytes, 10U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -9149,7 +9161,7 @@ test "optimize local simplify chain reaches fixed-point" {
     return
   }
   assert_eq(before.code_body_bytes, 8U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -9183,7 +9195,7 @@ test "optimize precompute removes dead overwritten local.set" {
     return
   }
   assert_eq(before.code_body_bytes, 14U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -9217,7 +9229,7 @@ test "optimize precompute removes i32.const 0 + br_if" {
     return
   }
   assert_eq(before.code_body_bytes, 9U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -9252,7 +9264,7 @@ test "optimize precompute rewrites i32.const nonzero + br_if to br" {
     return
   }
   assert_eq(before.code_body_bytes, 9U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -9290,7 +9302,7 @@ test "optimize precompute rewrites i32.const multibyte nonzero + br_if to br" {
     return
   }
   assert_eq(before.code_body_bytes, 10U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -9329,7 +9341,7 @@ test "optimize precompute rewrites block+br_if0 to if form" {
     assert_true(false)
     return
   }
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -9373,7 +9385,7 @@ test "optimize precompute rewrites block+br_if0 with multi-instruction cond to i
     assert_true(false)
     return
   }
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -9421,7 +9433,7 @@ test "optimize precompute rewrites br_if 0 before end to drop/dae" {
     assert_true(false)
     return
   }
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -9461,7 +9473,7 @@ test "optimize precompute removes i32.eqz+i32.eqz before br_if" {
     return
   }
   assert_eq(before.code_body_bytes, 11U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -9509,7 +9521,7 @@ test "optimize precompute folds i32.eqz on multibyte i32.const" {
     return
   }
   assert_eq(before.code_body_bytes, 6U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -9546,7 +9558,7 @@ test "optimize precompute rewrites x+i32.const 0+i32.ne to i32.eqz+i32.eqz" {
     return
   }
   assert_eq(before.code_body_bytes, 10U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -9585,7 +9597,7 @@ test "optimize precompute rewrites x+i64.const 0+i64.ne to i64.eqz+i32.eqz" {
     return
   }
   assert_eq(before.code_body_bytes, 7U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -9622,7 +9634,7 @@ test "optimize precompute removes local-bool i32.eqz+i32.eqz" {
     assert_true(false)
     return
   }
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -9662,7 +9674,7 @@ test "optimize precompute removes i32.eqz+i32.eqz after bool producer" {
     return
   }
   assert_eq(before.code_body_bytes, 12U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -9701,7 +9713,7 @@ test "optimize precompute propagates local const and folds arithmetic" {
     return
   }
   assert_eq(before.code_body_bytes, 14U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -9735,7 +9747,7 @@ test "optimize precompute propagates negative local const and folds and -1" {
     assert_true(false)
     return
   }
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -9773,7 +9785,7 @@ test "optimize precompute propagates multibyte local const and folds arithmetic"
     return
   }
   assert_eq(before.code_body_bytes, 18U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -9802,7 +9814,7 @@ test "optimize precompute propagates multibyte local const and folds arithmetic"
 
 ///|
 test "optimize peephole preserves runtime outputs for zero-arg i32 exports" {
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -9838,7 +9850,7 @@ test "optimize peephole preserves runtime outputs for zero-arg i32 exports" {
 ///|
 test "optimize peephole preserves runtime outputs for unary i32 export" {
   let bytes = sample_module_with_i32_identity_ops_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -9865,7 +9877,7 @@ test "optimize peephole preserves runtime outputs for unary i32 export" {
 ///|
 test "optimize with dce apply directizes const call_indirect to call" {
   let bytes = sample_module_with_call_indirect_type_gap_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -9899,7 +9911,7 @@ test "optimize with dce apply skips partial call graph modules" {
       return
     }
   }
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -9934,7 +9946,7 @@ test "optimize coalesces unused locals and remaps local indices" {
     return
   }
   assert_true(before.code_body_bytes > 0U)
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -9967,7 +9979,7 @@ test "optimize coalesces unused locals and remaps local indices" {
 ///|
 test "optimize reports no-change reasons when all passes are disabled" {
   let bytes = sample_module_bytes()
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -10005,7 +10017,7 @@ test "optimize -O1 runs dce and drops empty function/code sections" {
       return
     }
   }
-  let config = OptimizeConfig::o1()
+  let config = @core.OptimizeConfig::o1()
   guard @wite_analyze.optimize_for_size(bytes, config~) is Ok(optimized) else {
     assert_true(false)
     return
@@ -10022,7 +10034,8 @@ test "optimize -O1 runs dce and drops empty function/code sections" {
 ///|
 test "runtime profiler profiles zero-arg exports" {
   let bytes = sample_module_with_peephole_bytes()
-  guard profile_runtime_zero_arg_exports(bytes, iterations=5U) is Ok(profile) else {
+  guard @core.profile_runtime_zero_arg_exports(bytes, iterations=5U)
+    is Ok(profile) else {
     assert_true(false)
     return
   }
@@ -10035,12 +10048,13 @@ test "runtime profiler profiles zero-arg exports" {
 ///|
 test "runtime profiler supports argument scenarios with multiple cases" {
   let bytes = sample_module_with_runtime_scenarios_bytes()
-  let scenarios : Array[RuntimeProfileScenario] = [
-    make_runtime_profile_scenario("add1", args=[0]),
-    make_runtime_profile_scenario("add1", args=[41]),
-    make_runtime_profile_scenario("run"),
+  let scenarios : Array[@core.RuntimeProfileScenario] = [
+    @core.make_runtime_profile_scenario("add1", args=[0]),
+    @core.make_runtime_profile_scenario("add1", args=[41]),
+    @core.make_runtime_profile_scenario("run"),
   ]
-  guard profile_runtime_exports(bytes, iterations=4U, scenarios~) is Ok(profile) else {
+  guard @core.profile_runtime_exports(bytes, iterations=4U, scenarios~)
+    is Ok(profile) else {
     assert_true(false)
     return
   }
@@ -10055,11 +10069,12 @@ test "runtime profiler supports argument scenarios with multiple cases" {
 ///|
 test "runtime profiler reports signature mismatch in argument scenarios" {
   let bytes = sample_module_with_runtime_scenarios_bytes()
-  let scenarios : Array[RuntimeProfileScenario] = [
-    make_runtime_profile_scenario("add1"),
-    make_runtime_profile_scenario("missing", args=[1]),
+  let scenarios : Array[@core.RuntimeProfileScenario] = [
+    @core.make_runtime_profile_scenario("add1"),
+    @core.make_runtime_profile_scenario("missing", args=[1]),
   ]
-  guard profile_runtime_exports(bytes, iterations=2U, scenarios~) is Ok(profile) else {
+  guard @core.profile_runtime_exports(bytes, iterations=2U, scenarios~)
+    is Ok(profile) else {
     assert_true(false)
     return
   }
@@ -10078,7 +10093,7 @@ test "runtime profiler reports signature mismatch in argument scenarios" {
 ///|
 test "analyze hotness-size matrix combines runtime and body-size signals" {
   let bytes = sample_module_with_hot_size_runtime_gap_bytes()
-  guard analyze_hotness_size_matrix(bytes, iterations=200U) is Ok(report) else {
+  guard @core.analyze_hotness_size_matrix(bytes, iterations=200U) is Ok(report) else {
     assert_true(false)
     return
   }
@@ -10116,7 +10131,7 @@ test "analyze hotness-size matrix combines runtime and body-size signals" {
 ///|
 test "analyze hotness-size matrix classifies unresolved reasons" {
   let bytes = sample_module_with_hot_size_unresolved_reasons_bytes()
-  guard analyze_hotness_size_matrix(bytes, iterations=5U) is Ok(report) else {
+  guard @core.analyze_hotness_size_matrix(bytes, iterations=5U) is Ok(report) else {
     assert_true(false)
     return
   }
@@ -10169,12 +10184,12 @@ test "analyze hotness-size matrix classifies unresolved reasons" {
 ///|
 test "analyze hotness-size matrix supports argument scenarios" {
   let bytes = sample_module_with_runtime_scenarios_bytes()
-  let scenarios : Array[RuntimeProfileScenario] = [
-    make_runtime_profile_scenario("add1", args=[0]),
-    make_runtime_profile_scenario("add1", args=[41]),
-    make_runtime_profile_scenario("run"),
+  let scenarios : Array[@core.RuntimeProfileScenario] = [
+    @core.make_runtime_profile_scenario("add1", args=[0]),
+    @core.make_runtime_profile_scenario("add1", args=[41]),
+    @core.make_runtime_profile_scenario("run"),
   ]
-  guard analyze_hotness_size_matrix(bytes, iterations=4U, scenarios~)
+  guard @core.analyze_hotness_size_matrix(bytes, iterations=4U, scenarios~)
     is Ok(report) else {
     assert_true(false)
     return
@@ -10202,11 +10217,11 @@ test "analyze hotness-size matrix supports argument scenarios" {
 ///|
 test "analyze hotness-size matrix reports scenario unresolved reasons" {
   let bytes = sample_module_with_runtime_scenarios_bytes()
-  let scenarios : Array[RuntimeProfileScenario] = [
-    make_runtime_profile_scenario("add1"),
-    make_runtime_profile_scenario("missing", args=[1]),
+  let scenarios : Array[@core.RuntimeProfileScenario] = [
+    @core.make_runtime_profile_scenario("add1"),
+    @core.make_runtime_profile_scenario("missing", args=[1]),
   ]
-  guard analyze_hotness_size_matrix(bytes, iterations=2U, scenarios~)
+  guard @core.analyze_hotness_size_matrix(bytes, iterations=2U, scenarios~)
     is Ok(report) else {
     assert_true(false)
     return
@@ -10246,7 +10261,8 @@ test "analyze hotness-size matrix reports scenario unresolved reasons" {
 ///|
 test "runtime profile supports zero-arg exports with function imports" {
   let bytes = sample_module_with_runtime_imported_zero_arg_export_bytes()
-  guard profile_runtime_zero_arg_exports(bytes, iterations=5U) is Ok(profile) else {
+  guard @core.profile_runtime_zero_arg_exports(bytes, iterations=5U)
+    is Ok(profile) else {
     assert_true(false)
     return
   }
@@ -10263,7 +10279,8 @@ test "runtime profile supports zlib fixture with stub imports" {
     assert_true(false)
     return
   }
-  guard profile_runtime_zero_arg_exports(bytes, iterations=3U) is Ok(profile) else {
+  guard @core.profile_runtime_zero_arg_exports(bytes, iterations=3U)
+    is Ok(profile) else {
     assert_true(false)
     return
   }
@@ -10277,7 +10294,7 @@ test "optimize -O1 preserves zlib runtime behavior with stub imports" {
     assert_true(false)
     return
   }
-  let config = OptimizeConfig::o1()
+  let config = @core.OptimizeConfig::o1()
   guard @wite_analyze.optimize_for_size(bytes, config~) is Ok(optimized) else {
     assert_true(false)
     return
@@ -10290,7 +10307,7 @@ test "optimize -O1 preserves zlib runtime behavior with stub imports" {
 test "optimize_with_kind core -O1 preserves zlib runtime behavior" {
   assert_true(
     zlib_runtime_preserved_with_kind(
-      OptimizeConfig::o1(),
+      @core.OptimizeConfig::o1(),
       @wite_optimize.optimize_kind_core(),
     ),
   )
@@ -10300,7 +10317,7 @@ test "optimize_with_kind core -O1 preserves zlib runtime behavior" {
 test "optimize_with_kind auto -O2 preserves zlib runtime behavior" {
   assert_true(
     zlib_runtime_preserved_with_kind(
-      OptimizeConfig::o2(),
+      @core.OptimizeConfig::o2(),
       @wite_optimize.optimize_kind_auto(),
     ),
   )
@@ -10310,7 +10327,7 @@ test "optimize_with_kind auto -O2 preserves zlib runtime behavior" {
 test "optimize_with_kind auto -Oz preserves zlib runtime behavior" {
   assert_true(
     zlib_runtime_preserved_with_kind(
-      OptimizeConfig::oz(),
+      @core.OptimizeConfig::oz(),
       @wite_optimize.optimize_kind_auto(),
     ),
   )
@@ -10325,7 +10342,7 @@ test "profile component with nested core modules" {
       return
     }
   }
-  guard profile_component(bytes) is Ok(profile) else {
+  guard @core.profile_component(bytes) is Ok(profile) else {
     assert_true(false)
     return
   }
@@ -10354,7 +10371,7 @@ test "component contract report with wit resolve" {
       return
     }
   }
-  guard analyze_component_contract(bytes, resolved) is Ok(report) else {
+  guard @core.analyze_component_contract(bytes, resolved) is Ok(report) else {
     assert_true(false)
     return
   }
@@ -10379,7 +10396,7 @@ test "component root policy report combines component/wit/canonical roots" {
       return
     }
   }
-  guard analyze_component_root_policy(bytes, resolved_wit=resolved)
+  guard @core.analyze_component_root_policy(bytes, resolved_wit=resolved)
     is Ok(policy) else {
     assert_true(false)
     return
@@ -10401,7 +10418,8 @@ test "component root policy can include dce exclude roots" {
       return
     }
   }
-  guard analyze_component_root_policy(bytes, exclude=["hello"]) is Ok(policy) else {
+  guard @core.analyze_component_root_policy(bytes, exclude=["hello"])
+    is Ok(policy) else {
     assert_true(false)
     return
   }
@@ -10417,7 +10435,7 @@ test "component function size report returns core module entries" {
       return
     }
   }
-  guard analyze_component_function_sizes(bytes) is Ok(reports) else {
+  guard @core.analyze_component_function_sizes(bytes) is Ok(reports) else {
     assert_true(false)
     return
   }
@@ -10434,7 +10452,7 @@ test "component call graph report returns core module entries" {
       return
     }
   }
-  guard analyze_component_call_graphs(bytes) is Ok(reports) else {
+  guard @core.analyze_component_call_graphs(bytes) is Ok(reports) else {
     assert_true(false)
     return
   }
@@ -10463,7 +10481,7 @@ test "bench corpus core optimize fixtures are parseable as core wasm" {
 
 ///|
 test "kpi binaryen core corpus -O1 does not increase size" {
-  let config = OptimizeConfig::o1()
+  let config = @core.OptimizeConfig::o1()
   for path in bench_core_corpus_paths() {
     let bytes = @fs.read_file_to_bytes(path) catch {
       _ => {
@@ -10483,7 +10501,7 @@ test "kpi binaryen core corpus -O1 does not increase size" {
 
 ///|
 test "kpi core optimize corpus -O1 can run on extended fixtures" {
-  let config = OptimizeConfig::o1()
+  let config = @core.OptimizeConfig::o1()
   for path in bench_core_optimize_corpus_paths() {
     let bytes = @fs.read_file_to_bytes(path) catch {
       _ => {
@@ -10504,7 +10522,7 @@ test "kpi core optimize corpus -O1 can run on extended fixtures" {
 
 ///|
 test "kpi core runtime corpus -O1 preserves runtime behavior" {
-  let config = OptimizeConfig::o1()
+  let config = @core.OptimizeConfig::o1()
   for path in bench_core_runtime_corpus_paths() {
     let bytes = @fs.read_file_to_bytes(path) catch {
       _ => {
@@ -10566,7 +10584,7 @@ test "bench corpus component fixtures are parseable as component wasm" {
         return
       }
     }
-    guard profile_component(bytes) is Ok(profile) else {
+    guard @core.profile_component(bytes) is Ok(profile) else {
       inspect(path, content="component parse failed")
       assert_true(false)
       return
@@ -10585,7 +10603,7 @@ test "component dce corpus fixtures are parseable as component wasm" {
         return
       }
     }
-    guard profile_component(bytes) is Ok(profile) else {
+    guard @core.profile_component(bytes) is Ok(profile) else {
       inspect(path, content="component parse failed")
       assert_true(false)
       return
@@ -10604,13 +10622,13 @@ test "component dce corpus can run component core optimize kpi config" {
         return
       }
     }
-    guard analyze_component_root_policy(bytes) is Ok(policy) else {
+    guard @core.analyze_component_root_policy(bytes) is Ok(policy) else {
       inspect(path, content="root policy failed")
       assert_true(false)
       return
     }
     let config = component_dce_kpi_optimize_config(policy.root_name_candidates)
-    guard analyze_component_core_optimize(bytes, config~) is Ok(report) else {
+    guard @core.analyze_component_core_optimize(bytes, config~) is Ok(report) else {
       inspect(path, content="component core optimize failed")
       assert_true(false)
       return
@@ -10633,13 +10651,13 @@ test "component root policy integrates with gc-aware optimize config" {
         return
       }
     }
-    guard analyze_component_root_policy(bytes) is Ok(policy) else {
+    guard @core.analyze_component_root_policy(bytes) is Ok(policy) else {
       inspect(path, content="root policy failed")
       assert_true(false)
       return
     }
     let config = component_gc_optimize_config(policy.root_name_candidates)
-    guard analyze_component_core_optimize(bytes, config~) is Ok(report) else {
+    guard @core.analyze_component_core_optimize(bytes, config~) is Ok(report) else {
       inspect(path, content="component core optimize failed")
       assert_true(false)
       return
@@ -10662,13 +10680,13 @@ test "component dce corpus applies dce and strictly shrinks core size" {
         return
       }
     }
-    guard analyze_component_root_policy(bytes) is Ok(policy) else {
+    guard @core.analyze_component_root_policy(bytes) is Ok(policy) else {
       inspect(path, content="root policy failed")
       assert_true(false)
       return
     }
     let config = component_dce_kpi_optimize_config(policy.root_name_candidates)
-    guard analyze_component_core_optimize(bytes, config~) is Ok(report) else {
+    guard @core.analyze_component_core_optimize(bytes, config~) is Ok(report) else {
       inspect(path, content="component core optimize failed")
       assert_true(false)
       return
@@ -10698,12 +10716,14 @@ test "component optimize with exclude keeps socket pluggable after dce" {
       return
     }
   }
-  guard analyze_component_root_policy(socket_bytes) is Ok(policy) else {
+  guard @core.analyze_component_root_policy(socket_bytes) is Ok(policy) else {
     assert_true(false)
     return
   }
   let config = component_dce_kpi_optimize_config(policy.root_name_candidates)
-  guard optimize_component_for_size(socket_bytes, config~, exclude=["hello"])
+  guard @core.optimize_component_for_size(socket_bytes, config~, exclude=[
+      "hello",
+    ])
     is Ok(optimized_socket) else {
     assert_true(false)
     return
@@ -10738,7 +10758,7 @@ test "component optimize reports no-change reasons when all passes are disabled"
       return
     }
   }
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -10756,7 +10776,7 @@ test "component optimize reports no-change reasons when all passes are disabled"
     closed_world=false,
     safe_mode=false,
   )
-  guard optimize_component_for_size(bytes, config~) is Ok(optimized) else {
+  guard @core.optimize_component_for_size(bytes, config~) is Ok(optimized) else {
     assert_true(false)
     return
   }
@@ -10766,7 +10786,7 @@ test "component optimize reports no-change reasons when all passes are disabled"
       r.contains("no optimization pass is enabled in config")
     }),
   )
-  guard analyze_component_core_optimize(bytes, config~) is Ok(report) else {
+  guard @core.analyze_component_core_optimize(bytes, config~) is Ok(report) else {
     assert_true(false)
     return
   }
@@ -10782,7 +10802,7 @@ test "component optimize reports no-change reasons when all passes are disabled"
 
 ///|
 test "make_component_optimize_config merges roots without wac plan type" {
-  let base = make_optimize_config(
+  let base = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -10799,7 +10819,7 @@ test "make_component_optimize_config merges roots without wac plan type" {
     closed_world_root_exports=["run", "cabi_realloc"],
     safe_mode=false,
   )
-  let effective = make_component_optimize_config(
+  let effective = @core.make_component_optimize_config(
     base~,
     root_name_candidates=["hello", "run"],
     exclude=["socket", "hello"],
@@ -10823,7 +10843,7 @@ test "component optimize converge loops until no size improvement" {
   let component_bytes = sample_component_with_single_core_module(
     sample_module_with_inlining_const_callee_bytes(),
   )
-  let single_round = make_optimize_config(
+  let single_round = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -10839,7 +10859,7 @@ test "component optimize converge loops until no size improvement" {
     closed_world=false,
     safe_mode=false,
   )
-  let converge_rounds = make_optimize_config(
+  let converge_rounds = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -10855,12 +10875,15 @@ test "component optimize converge loops until no size improvement" {
     closed_world=false,
     safe_mode=false,
   )
-  guard optimize_component_for_size(component_bytes, config=single_round)
+  guard @core.optimize_component_for_size(component_bytes, config=single_round)
     is Ok(single_result) else {
     assert_true(false)
     return
   }
-  guard optimize_component_for_size(component_bytes, config=converge_rounds)
+  guard @core.optimize_component_for_size(
+      component_bytes,
+      config=converge_rounds,
+    )
     is Ok(converged_result) else {
     assert_true(false)
     return
@@ -10881,7 +10904,7 @@ test "component optimize converge stops on non-improving round" {
   let component_bytes = sample_component_with_single_core_module(
     sample_module_bytes(),
   )
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -10897,7 +10920,8 @@ test "component optimize converge stops on non-improving round" {
     closed_world=false,
     safe_mode=false,
   )
-  guard optimize_component_for_size(component_bytes, config~) is Ok(result) else {
+  guard @core.optimize_component_for_size(component_bytes, config~)
+    is Ok(result) else {
     assert_true(false)
     return
   }
@@ -10914,7 +10938,7 @@ test "optimize_binary_for_size auto-detects component wasm" {
   let component_bytes = sample_component_with_single_core_module(
     sample_module_bytes(),
   )
-  let config = make_optimize_config(
+  let config = @core.make_optimize_config(
     strip_all_custom=false,
     strip_name_section=false,
     strip_producers_section=false,
@@ -10930,11 +10954,13 @@ test "optimize_binary_for_size auto-detects component wasm" {
     closed_world=false,
     safe_mode=false,
   )
-  guard optimize_component_for_size(component_bytes, config~) is Ok(direct) else {
+  guard @core.optimize_component_for_size(component_bytes, config~)
+    is Ok(direct) else {
     assert_true(false)
     return
   }
-  guard optimize_binary_for_size(component_bytes, config~) is Ok(dispatched) else {
+  guard @core.optimize_binary_for_size(component_bytes, config~)
+    is Ok(dispatched) else {
     assert_true(false)
     return
   }

@@ -1,13 +1,13 @@
 ///|
 priv struct DevState {
-  mut reload_version : Int
-  mut last_wasm_hash : Int
+  mut reload_version : Int32
+  mut last_wasm_hash : Int32
   wasm_path : String
   mut last_analyze_json : Json?
 }
 
 ///|
-fn simple_bytes_hash(bytes : Bytes) -> Int {
+fn simple_bytes_hash(bytes : Bytes) -> Int32 {
   let mut h = 0
   for i = 0; i < bytes.length(); i = i + 1 {
     h = h * 31 + bytes[i].to_int()
@@ -153,7 +153,7 @@ async fn find_wasm_files_recursive(dir : String) -> Array[String] {
 async fn find_wasm_in_build_dirs(
   project_dir : String,
   target : String,
-  release? : Bool = false,
+  release~ : Bool = false,
 ) -> String? {
   let mode = if release { "release" } else { "debug" }
   let candidates = [
@@ -194,7 +194,7 @@ async fn find_js_files_recursive(dir : String) -> Array[String] {
 ///|
 async fn find_js_in_build_dirs(
   project_dir : String,
-  release? : Bool = false,
+  release~ : Bool = false,
 ) -> String? {
   let mode = if release { "release" } else { "debug" }
   let candidates = [
@@ -241,7 +241,7 @@ fn normalize_url_path(url_path : String) -> String? {
 ///|
 async fn send_error_response(
   conn : @xhttp.ServerConnection,
-  code : Int,
+  code : Int32,
   reason : String,
 ) -> Unit {
   conn.send_response(code, reason)
@@ -308,7 +308,7 @@ async fn handle_sse(state : DevState, conn : @xhttp.ServerConnection) -> Unit {
 }
 
 ///|
-fn uint_to_json(v : UInt) -> Json {
+fn uint_to_json(v : UInt32) -> Json {
   Json::number(v.reinterpret_as_int().to_double())
 }
 
@@ -509,7 +509,7 @@ async fn handle_request(
   root_dir : String,
   generated_html : String,
   req : @xhttp.Request,
-  _body : &@io.Reader,
+  _body : &@io.BinaryReader,
   conn : @xhttp.ServerConnection,
 ) -> Unit {
   let url_path = match req.path.find("?") {
@@ -638,7 +638,7 @@ async fn run_dev_command(args : Array[String]) -> Unit {
         println(
           "invalid --server value: " + value + " (expected wagi or workerd)",
         )
-        @sys.exit(1)
+        @env.exit(1)
       }
       server_mode = value
       i += 1
@@ -652,7 +652,7 @@ async fn run_dev_command(args : Array[String]) -> Unit {
     if arg == "--port" {
       if i + 1 >= args.length() {
         println("missing value after --port")
-        @sys.exit(1)
+        @env.exit(1)
       }
       port = parse_int_or_exit(args[i + 1], "port")
       i += 2
@@ -666,7 +666,7 @@ async fn run_dev_command(args : Array[String]) -> Unit {
     if arg == "--target" {
       if i + 1 >= args.length() {
         println("missing value after --target")
-        @sys.exit(1)
+        @env.exit(1)
       }
       target = args[i + 1]
       i += 2
@@ -680,7 +680,7 @@ async fn run_dev_command(args : Array[String]) -> Unit {
     if arg == "--build-cmd" {
       if i + 1 >= args.length() {
         println("missing value after --build-cmd")
-        @sys.exit(1)
+        @env.exit(1)
       }
       build_cmd_str = args[i + 1]
       i += 2
@@ -694,7 +694,7 @@ async fn run_dev_command(args : Array[String]) -> Unit {
     if arg == "--watch" {
       if i + 1 >= args.length() {
         println("missing value after --watch")
-        @sys.exit(1)
+        @env.exit(1)
       }
       watch_path = args[i + 1]
       i += 2
@@ -702,7 +702,7 @@ async fn run_dev_command(args : Array[String]) -> Unit {
     }
     if arg.has_prefix("-") {
       println("unknown option: " + arg)
-      @sys.exit(1)
+      @env.exit(1)
     }
     dir = arg
     i += 1
@@ -714,15 +714,10 @@ async fn run_dev_command(args : Array[String]) -> Unit {
   if server_mode == "workerd" && target == "wasm-gc" {
     target = "js"
   }
-  let mod_path = if dir == "." {
-    "moon.mod.json"
-  } else {
-    dir + "/moon.mod.json"
-  }
-  if !@fs.path_exists(mod_path) {
-    println("error: " + mod_path + " not found")
-    println("not a MoonBit project directory")
-    @sys.exit(1)
+  if !@fs.path_exists(dir + "/moon.mod") &&
+    !@fs.path_exists(dir + "/moon.mod.json") {
+    println("not a MoonBit project directory: " + dir)
+    @env.exit(1)
   }
   // Resolve build command
   // Use sh -c for custom commands to support shell syntax (&&, |, etc.)
@@ -748,7 +743,7 @@ async fn run_dev_command(args : Array[String]) -> Unit {
   let exit_code = @xprocess.run(build_cmd, build_args, cwd?)
   if exit_code != 0 {
     println("build failed (exit code: " + exit_code.to_string() + ")")
-    @sys.exit(1)
+    @env.exit(1)
   }
   println("build succeeded")
   // Workerd mode: delegate to workerd dev loop (no HTTP server needed)
@@ -775,7 +770,7 @@ async fn run_dev_command(args : Array[String]) -> Unit {
     match js_path {
       None => {
         println("error: no .js file found in build output")
-        @sys.exit(1)
+        @env.exit(1)
       }
       Some(abs_js_path) => {
         let rel_js = make_relative_path(dir, abs_js_path)
@@ -796,7 +791,7 @@ async fn run_dev_command(args : Array[String]) -> Unit {
     }
     if !@fs.path_exists(full_path) {
       println("error: watch file not found: " + full_path)
-      @sys.exit(1)
+      @env.exit(1)
     }
     Some(full_path)
   } else {
@@ -805,7 +800,7 @@ async fn run_dev_command(args : Array[String]) -> Unit {
   match resolved_wasm_path {
     None => {
       println("error: no .wasm file found in build output")
-      @sys.exit(1)
+      @env.exit(1)
     }
     Some(abs_wasm_path) => {
       let rel_wasm = make_relative_path(dir, abs_wasm_path)
@@ -826,7 +821,7 @@ async fn run_dev_command(args : Array[String]) -> Unit {
       let initial_data = @xfs.read_file(abs_wasm_path) catch {
         _ => {
           println("error: failed to read wasm file")
-          @sys.exit(1)
+          @env.exit(1)
           return
         }
       }
@@ -839,7 +834,7 @@ async fn run_dev_command(args : Array[String]) -> Unit {
       let server = @xhttp.Server::new(host="0.0.0.0", port~) catch {
         err => {
           println("failed to start server: " + err.to_string())
-          @sys.exit(1)
+          @env.exit(1)
           return
         }
       }
@@ -875,7 +870,7 @@ async fn run_dev_command(args : Array[String]) -> Unit {
           ) catch {
             err => {
               println("server error: " + err.to_string())
-              @sys.exit(1)
+              @env.exit(1)
             }
           }
         })

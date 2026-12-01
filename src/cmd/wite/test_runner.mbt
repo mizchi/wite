@@ -172,7 +172,7 @@ async fn run_test_command(args : Array[String]) -> Unit {
     if arg == "--target" {
       if i + 1 >= args.length() {
         println("missing value after --target")
-        @sys.exit(1)
+        @env.exit(1)
       }
       target = args[i + 1]
       i += 2
@@ -186,7 +186,7 @@ async fn run_test_command(args : Array[String]) -> Unit {
     if arg == "--interface" {
       if i + 1 >= args.length() {
         println("missing value after --interface")
-        @sys.exit(1)
+        @env.exit(1)
       }
       interface_path = Some(args[i + 1])
       i += 2
@@ -200,7 +200,7 @@ async fn run_test_command(args : Array[String]) -> Unit {
     if arg == "--world" {
       if i + 1 >= args.length() {
         println("missing value after --world")
-        @sys.exit(1)
+        @env.exit(1)
       }
       world = Some(args[i + 1])
       i += 2
@@ -208,20 +208,15 @@ async fn run_test_command(args : Array[String]) -> Unit {
     }
     if arg.has_prefix("-") {
       println("unknown option: " + arg)
-      @sys.exit(1)
+      @env.exit(1)
     }
     dir = arg
     i += 1
   }
-  let mod_path = if dir == "." {
-    "moon.mod.json"
-  } else {
-    dir + "/moon.mod.json"
-  }
-  if !@fs.path_exists(mod_path) {
-    println("error: " + mod_path + " not found")
-    println("not a MoonBit project directory")
-    @sys.exit(1)
+  if !@fs.path_exists(dir + "/moon.mod") &&
+    !@fs.path_exists(dir + "/moon.mod.json") {
+    println("not a MoonBit project directory: " + dir)
+    @env.exit(1)
   }
   let cwd : StringView? = if dir == "." { None } else { Some(dir) }
   let run_once = async fn() -> Bool {
@@ -252,7 +247,7 @@ async fn run_test_command(args : Array[String]) -> Unit {
         let rel_wasm = make_relative_path(dir, abs_wasm_path)
         println("[wite] found: " + rel_wasm)
         let results : Array[TestResult] = [
-          { name: "build succeeded", passed: true, message: "" },
+          { name: "build succeeded", passed: true, message: "", },
         ]
         // Step 3: Contract tests
         if interface_path is Some(iface) {
@@ -304,7 +299,7 @@ async fn run_test_command(args : Array[String]) -> Unit {
   } else {
     let all_passed = run_once()
     if !all_passed {
-      @sys.exit(1)
+      @env.exit(1)
     }
   }
 }

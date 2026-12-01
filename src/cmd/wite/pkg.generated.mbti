@@ -8,35 +8,35 @@ import {
 // Values
 pub fn run_analyze(String) -> Unit
 
-pub fn run_analyze_host(String, UInt) -> Unit
+pub fn run_analyze_host(String, UInt32) -> Unit
 
-pub fn run_analyze_opt(String, @types.OptimizeConfig, UInt) -> Unit
+pub fn run_analyze_opt(String, @types.OptimizeConfig, UInt32) -> Unit
 
-pub fn run_block_gap(String, String, UInt) -> Unit
+pub fn run_block_gap(String, String, UInt32) -> Unit
 
-pub fn run_block_sizes(String, UInt) -> Unit
+pub fn run_block_sizes(String, UInt32) -> Unit
 
-pub fn run_callgraph(String, UInt) -> Unit
+pub fn run_callgraph(String, UInt32) -> Unit
 
-pub fn run_component_callgraph(String, UInt) -> Unit
+pub fn run_component_callgraph(String, UInt32) -> Unit
 
 pub fn run_component_profile(String) -> Unit
 
-pub fn run_component_top_functions(String, UInt) -> Unit
+pub fn run_component_top_functions(String, UInt32) -> Unit
 
-pub fn run_dce_report(String, UInt) -> Unit
+pub fn run_dce_report(String, UInt32) -> Unit
 
-pub fn run_deep_analyze(String, UInt) -> Unit
+pub fn run_deep_analyze(String, UInt32) -> Unit
 
-pub fn run_function_gap(String, String, UInt) -> Unit
+pub fn run_function_gap(String, String, UInt32) -> Unit
 
-pub fn run_hot_size(String, UInt, UInt, Array[@types.RuntimeProfileScenario]) -> Unit
+pub fn run_hot_size(String, UInt32, UInt32, Array[@types.RuntimeProfileScenario]) -> Unit
 
-pub fn run_runtime_profile(String, UInt, Array[@types.RuntimeProfileScenario]) -> Unit
+pub fn run_runtime_profile(String, UInt32, Array[@types.RuntimeProfileScenario]) -> Unit
 
-pub fn run_section_gap(String, String, UInt) -> Unit
+pub fn run_section_gap(String, String, UInt32) -> Unit
 
-pub fn run_top_functions(String, UInt) -> Unit
+pub fn run_top_functions(String, UInt32) -> Unit
 
 // Errors
 

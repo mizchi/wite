@@ -1,6 +1,6 @@
 ///|
 struct WagiResponse {
-  status : Int
+  status : Int32
   headers : Map[String, String]
   body : String
 }
@@ -21,7 +21,7 @@ fn request_method_string(meth : @xhttp.RequestMethod) -> String {
 }
 
 ///|
-fn try_parse_int(s : String) -> Int? {
+fn try_parse_int(s : String) -> Int32? {
   if s.is_empty() {
     return None
   }
@@ -98,7 +98,7 @@ fn parse_wagi_response(raw : String) -> WagiResponse {
   if !headers.contains("Content-Type") {
     headers["Content-Type"] = "text/plain"
   }
-  { status, headers, body }
+  { status, headers, body, }
 }
 
 ///|
@@ -167,7 +167,7 @@ async fn execute_wagi(
 async fn handle_wagi_request(
   wasm_path : String,
   req : @xhttp.Request,
-  _body : &@io.Reader,
+  _body : &@io.BinaryReader,
   conn : @xhttp.ServerConnection,
 ) -> Unit {
   let meth_str = request_method_string(req.meth)

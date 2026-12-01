@@ -11,12 +11,11 @@ import {
   "mizchi/x/process" @xprocess,
   "mizchi/x/fs" @xfs,
   "moonbitlang/async",
-  "moonbitlang/async/io",
+  "moonbitlang/core/async/io",
   "moonbitlang/core/random",
   "moonbitlang/core/debug",
   "moonbitlang/core/env",
   "moonbitlang/x/fs",
-  "moonbitlang/x/sys",
 }
 
 pkgtype(kind: "executable")

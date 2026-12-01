@@ -10,7 +10,7 @@ fn write_output_or_exit(output_path : String, bytes : Bytes) -> Unit {
         @debug.render(Repr(e)) +
         ")",
       )
-      @sys.exit(1)
+      @env.exit(1)
     }
   }
 }
@@ -19,7 +19,7 @@ fn write_output_or_exit(output_path : String, bytes : Bytes) -> Unit {
 fn run_optimize(args : Array[String]) -> Unit {
   if args.length() < 4 {
     print_usage()
-    @sys.exit(1)
+    @env.exit(1)
   }
   let input_path = args[2]
   let output_path = args[3]
@@ -63,7 +63,7 @@ fn run_optimize(args : Array[String]) -> Unit {
     }
     Err(msg) => {
       println("optimize failed: " + msg)
-      @sys.exit(1)
+      @env.exit(1)
     }
   }
 }

@@ -13,8 +13,8 @@ fn export_root_names_from_config(config : OptimizeConfig) -> Array[String]? {
 fn collect_root_reasons_raise(
   bytes : Bytes,
   export_root_names : Array[String]?,
-) -> (Map[UInt, Array[String]], Bool) raise WiteError {
-  let reasons_map : Map[UInt, Array[String]] = Map([])
+) -> (Map[UInt32, Array[String]], Bool) raise WiteError {
+  let reasons_map : Map[UInt32, Array[String]] = Map([])
   let sections = parse_core_sections_raise(bytes)
   let mut partial = false
   for section in sections {
@@ -74,10 +74,10 @@ fn collect_root_reasons_raise(
 
 ///|
 fn build_retain_path_from_parent_map(
-  target : UInt,
-  parent_map : Map[UInt, UInt],
-) -> Array[UInt] {
-  let reversed : Array[UInt] = [target]
+  target : UInt32,
+  parent_map : Map[UInt32, UInt32],
+) -> Array[UInt32] {
+  let reversed : Array[UInt32] = [target]
   let mut current = target
   while true {
     match parent_map.get(current) {
@@ -88,7 +88,7 @@ fn build_retain_path_from_parent_map(
       None => break
     }
   }
-  let path : Array[UInt] = []
+  let path : Array[UInt32] = []
   for i in 0..<reversed.length() {
     path.push(reversed[reversed.length() - 1 - i])
   }
@@ -96,7 +96,7 @@ fn build_retain_path_from_parent_map(
 }
 
 ///|
-fn compare_retain_path_entry(a : RetainPathEntry, b : RetainPathEntry) -> Int {
+fn compare_retain_path_entry(a : RetainPathEntry, b : RetainPathEntry) -> Int32 {
   if a.function_index < b.function_index {
     -1
   } else if a.function_index > b.function_index {
@@ -107,9 +107,10 @@ fn compare_retain_path_entry(a : RetainPathEntry, b : RetainPathEntry) -> Int {
 }
 
 ///|
+#warnings("-result_error_return")
 pub fn analyze_keep_reasons(
   bytes : Bytes,
-  config? : OptimizeConfig = OptimizeConfig::default(),
+  config~ : OptimizeConfig = OptimizeConfig::default(),
 ) -> Result[KeepReasonReport, WiteError] {
   try {
     let export_root_names = export_root_names_from_config(config)
@@ -117,12 +118,12 @@ pub fn analyze_keep_reasons(
     let (reasons_map, reasons_partial) = collect_root_reasons_raise(
       bytes, export_root_names,
     )
-    let index_to_pos : Map[UInt, Int] = Map([])
+    let index_to_pos : Map[UInt32, Int32] = Map([])
     for i in 0..<graph.nodes.length() {
       index_to_pos.set(graph.nodes[i].function_index, i)
     }
-    let visited : Map[UInt, Bool] = Map([])
-    let parent_map : Map[UInt, UInt] = Map([])
+    let visited : Map[UInt32, Bool] = Map([])
+    let parent_map : Map[UInt32, UInt32] = Map([])
     let queue = graph.roots.copy()
     let mut head = 0
     while head < queue.length() {
@@ -177,7 +178,7 @@ pub fn analyze_keep_reasons(
         0
       }
     })
-    KeepReasonReport::{ partial: graph.partial || reasons_partial, entries }
+    KeepReasonReport::{ partial: graph.partial || reasons_partial, entries, }
   } catch {
     e => Err(e)
   } noraise {
@@ -186,9 +187,10 @@ pub fn analyze_keep_reasons(
 }
 
 ///|
+#warnings("-result_error_return")
 pub fn analyze_retain_paths(
   bytes : Bytes,
-  config? : OptimizeConfig = OptimizeConfig::default(),
+  config~ : OptimizeConfig = OptimizeConfig::default(),
 ) -> Result[RetainPathReport, WiteError] {
   try {
     let export_root_names = export_root_names_from_config(config)
@@ -196,12 +198,12 @@ pub fn analyze_retain_paths(
     let (root_reasons_map, root_reason_partial) = collect_root_reasons_raise(
       bytes, export_root_names,
     )
-    let index_to_pos : Map[UInt, Int] = Map([])
+    let index_to_pos : Map[UInt32, Int32] = Map([])
     for i in 0..<graph.nodes.length() {
       index_to_pos.set(graph.nodes[i].function_index, i)
     }
-    let visited : Map[UInt, Bool] = Map([])
-    let parent_map : Map[UInt, UInt] = Map([])
+    let visited : Map[UInt32, Bool] = Map([])
+    let parent_map : Map[UInt32, UInt32] = Map([])
     let queue = graph.roots.copy()
     let mut head = 0
     while head < queue.length() {
@@ -270,6 +272,7 @@ pub fn analyze_retain_paths(
 }
 
 ///|
+#warnings("-result_error_return")
 pub fn analyze_dce_report(bytes : Bytes) -> Result[DceReport, WiteError] {
   match analyze_call_graph(bytes) {
     Ok(graph) => {
